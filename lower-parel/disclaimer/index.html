@@ -13,9 +13,12 @@
 <meta property="og:site_name" content="NEXT School">
 <meta property="og:title" content="Status of NEXT, Lower Parel | NEXT Microschool">
 <meta property="og:description" content="Status of NEXT, Lower Parel: an independent, alternative education and learning-support community under the Big Picture program and philosophy.">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Mulish:wght@400;500;600;700;800&display=swap">
+<link rel="preload" href="../../assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/mulish-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  /* Self-hosted (SIL Open Font License, see assets/fonts/OFL-*.txt): no wait on Google's servers, no second layout pass. */
+  @font-face { font-family:'Nunito'; font-style:normal; font-weight:200 1000; font-display:swap; src:url(../../assets/fonts/nunito-latin.woff2) format('woff2'); }
+  @font-face { font-family:'Mulish'; font-style:normal; font-weight:200 1000; font-display:swap; src:url(../../assets/fonts/mulish-latin.woff2) format('woff2'); }
   /* Fonts: Gotham Rounded (titles) + Proxima Nova (body) per client; Nunito + Mulish stand in until licensed files arrive. */
   :root, x-dc { --color-cyan-ink:#007A8C; --color-red-deep:#CF3341; --font-display:'Gotham Rounded','Nunito',sans-serif; --font-sans:'Proxima Nova','Mulish',sans-serif; }
   html { scroll-behavior:smooth; overflow-y:scroll; scrollbar-gutter:stable; }
@@ -91,6 +94,9 @@
   .nx-head { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:18px clamp(32px,5vw,80px); align-items:end; }
   .nx-head > :last-child { max-width:560px !important; }
   @media (max-width:760px) { .nx-head { grid-template-columns:1fr; } }
+  .nx-hp { position:absolute !important; left:-9999px !important; width:1px; height:1px; overflow:hidden; }
+  .nx-form { position:relative; }
+  .nx-form-msg:empty { display:none; }
 
   /* ScrollCraft (github.com/nateherkai/scroll-craft). Only the published site sets html.sc-on (static.py), so the
      design-tool preview and visitors without JavaScript get the plain, fully visible page. */
@@ -308,7 +314,7 @@
 <meta property="og:url" content="https://samvitakg.github.io/next-school-redesign/lower-parel/disclaimer/">
 <meta property="og:image" content="https://samvitakg.github.io/next-school-redesign/assets/web/r/exterior-day-1200.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["EducationalOrganization","Organization"],"@id":"https://www.nextschool.org/#organization","name":"NEXT School","url":"https://www.nextschool.org/","logo":"https://www.nextschool.org/assets/web/next-logo-box-cut.png","description":"India’s first Big Picture Learning school and an IB World School in Mulund, Mumbai, with microschools in Lower Parel and South Goa.","email":"contact@nextschool.org","telephone":"+91 85911 03781","sameAs":["https://www.facebook.com/nextschoolmulund/","https://www.instagram.com/next.school/","https://www.linkedin.com/company/next-school-mumbai","https://www.youtube.com/channel/UCEb1b2lWpBA0Ux4wi8A4yJA"]},{"@type":"School","@id":"https://www.nextschool.org/lower-parel/#school","name":"NEXT Microschool, Lower Parel","description":"IGCSE with Big Picture Learning for ages 14 months to 8th grade, at Marathon Futurex, Lower Parel.","url":"https://www.nextschool.org/lower-parel/","parentOrganization":{"@id":"https://www.nextschool.org/#organization"},"address":{"@type":"PostalAddress","streetAddress":"Marathon Futurex, Mafatlal Marg Mills Compound, NM Joshi Marg, Lower Parel","addressLocality":"Mumbai","addressRegion":"Maharashtra","postalCode":"400013","addressCountry":"IN"},"telephone":"+91 84258 65144","email":"admissions_lp@nextschool.org","hasMap":"https://www.google.com/maps/search/?api=1&query=Marathon+Futurex+Lower+Parel+Mumbai"},{"@type":"WebPage","@id":"https://www.nextschool.org/lower-parel/disclaimer/#webpage","url":"https://www.nextschool.org/lower-parel/disclaimer/","name":"Status of NEXT, Lower Parel | NEXT Microschool","description":"Status of NEXT, Lower Parel: an independent, alternative education and learning-support community under the Big Picture program and philosophy.","inLanguage":"en-IN","isPartOf":{"@id":"https://www.nextschool.org/#website"},"publisher":{"@id":"https://www.nextschool.org/#organization"},"about":{"@id":"https://www.nextschool.org/lower-parel/#school"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.nextschool.org/"},{"@type":"ListItem","position":2,"name":"Lower Parel","item":"https://www.nextschool.org/lower-parel/"},{"@type":"ListItem","position":3,"name":"Status of NEXT, Lower Parel","item":"https://www.nextschool.org/lower-parel/disclaimer/"}]}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["EducationalOrganization","Organization"],"@id":"https://www.nextschool.org/#organization","name":"NEXT School","url":"https://www.nextschool.org/","logo":"https://www.nextschool.org/assets/web/next-logo-box-cut.png","description":"India’s first Big Picture Learning school and an IB World School in Mulund, Mumbai, with microschools in Lower Parel and South Goa.","email":"contact@nextschool.org","telephone":"+91 85911 03781","sameAs":["https://www.facebook.com/nextschoolmulund/","https://www.instagram.com/next.school/","https://www.linkedin.com/company/next-school-mumbai","https://www.youtube.com/channel/UCEb1b2lWpBA0Ux4wi8A4yJA"]},{"@type":"School","@id":"https://www.nextschool.org/lower-parel/#school","name":"NEXT Microschool, Lower Parel","description":"IGCSE with Big Picture Learning for ages 14 months to 9th grade, at Marathon Futurex, Lower Parel.","url":"https://www.nextschool.org/lower-parel/","parentOrganization":{"@id":"https://www.nextschool.org/#organization"},"address":{"@type":"PostalAddress","streetAddress":"Marathon Futurex, Mafatlal Marg Mills Compound, NM Joshi Marg, Lower Parel","addressLocality":"Mumbai","addressRegion":"Maharashtra","postalCode":"400013","addressCountry":"IN"},"telephone":"+91 84258 65144","email":"admissions_lp@nextschool.org","hasMap":"https://www.google.com/maps/search/?api=1&query=Marathon+Futurex+Lower+Parel+Mumbai"},{"@type":"WebPage","@id":"https://www.nextschool.org/lower-parel/disclaimer/#webpage","url":"https://www.nextschool.org/lower-parel/disclaimer/","name":"Status of NEXT, Lower Parel | NEXT Microschool","description":"Status of NEXT, Lower Parel: an independent, alternative education and learning-support community under the Big Picture program and philosophy.","inLanguage":"en-IN","isPartOf":{"@id":"https://www.nextschool.org/#website"},"publisher":{"@id":"https://www.nextschool.org/#organization"},"about":{"@id":"https://www.nextschool.org/lower-parel/#school"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.nextschool.org/"},{"@type":"ListItem","position":2,"name":"Lower Parel","item":"https://www.nextschool.org/lower-parel/"},{"@type":"ListItem","position":3,"name":"Status of NEXT, Lower Parel","item":"https://www.nextschool.org/lower-parel/disclaimer/"}]}}]}</script>
 </head>
 <body>
 <a class="nx-skip" href="#main">Skip to content</a>
@@ -437,8 +443,8 @@
       closeVideo: () => this.setState({ video: null }),
       videoOpen: s.video ? 'flex' : 'none',
       videoSrc: !s.video ? 'about:blank' : (s.list
-        ? 'https://www.youtube.com/embed/videoseries?list=' + s.video + '&autoplay=1&rel=0'
-        : 'https://www.youtube.com/embed/' + s.video + '?autoplay=1&rel=0'),
+        ? 'https://www.youtube-nocookie.com/embed/videoseries?list=' + s.video + '&autoplay=1&rel=0'
+        : 'https://www.youtube-nocookie.com/embed/' + s.video + '?autoplay=1&rel=0'),
       setTab: (e) => { const d = e.currentTarget.dataset; this.setState(st => ({ tabs: { ...st.tabs, [d.group]: d.tab } })); },
       noSubmit: (e) => e.preventDefault(),
       toTop: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
@@ -485,6 +491,7 @@
   if(C.componentDidMount) C.componentDidMount();
 })();
 </script>
+<script src="../../assets/web/nx-forms.js" defer></script>
 <a class="nx-badge" href="https://www.nextschool.org" target="_blank" rel="noopener" style="position:fixed;left:16px;bottom:16px;z-index:90;display:flex;align-items:center;gap:8px;background:rgba(24,28,32,0.92);color:#fff;font-family:var(--font-sans);font-size:12px;font-weight:700;letter-spacing:0.02em;padding:10px 14px;border-radius:999px;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,0.25)"><span style="width:8px;height:8px;border-radius:50%;background:var(--color-yellow)"></span><span class="nx-badge-l">Design preview: not the official NEXT School website</span><span class="nx-badge-s">Preview · not the official site</span></a>
 <style>.nx-badge-s{display:none}@media (max-width:700px){.nx-badge-l{display:none}.nx-badge-s{display:inline}a.nx-badge{left:10px!important;bottom:10px!important;padding:7px 11px!important;font-size:11px!important;opacity:0.92}}</style>
 </body>

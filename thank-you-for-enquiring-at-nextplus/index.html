@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../assets/site.css">
+<title>Thank you for your interest in NEXT</title>
+<link rel="icon" type="image/svg+xml" href="../assets/web/next-mark.svg">
+<link rel="alternate icon" href="../assets/web/next-logo-box-cut.png">
+<meta name="description" content="Thank you for your interest in NEXT School.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NEXT School">
+<meta property="og:title" content="Thank you for your interest in NEXT">
+<meta property="og:description" content="Thank you for your interest in NEXT School.">
+<link rel="preload" href="../assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/mulish-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  /* Self-hosted (SIL Open Font License, see assets/fonts/OFL-*.txt): no wait on Google's servers, no second layout pass. */
+  @font-face { font-family:'Nunito'; font-style:normal; font-weight:200 1000; font-display:swap; src:url(../assets/fonts/nunito-latin.woff2) format('woff2'); }
+  @font-face { font-family:'Mulish'; font-style:normal; font-weight:200 1000; font-display:swap; src:url(../assets/fonts/mulish-latin.woff2) format('woff2'); }
+  /* Fonts: Gotham Rounded (titles) + Proxima Nova (body) per client; Nunito + Mulish stand in until licensed files arrive. */
+  :root, x-dc { --color-cyan-ink:#007A8C; --color-red-deep:#CF3341; --font-display:'Gotham Rounded','Nunito',sans-serif; --font-sans:'Proxima Nova','Mulish',sans-serif; }
+  html { scroll-behavior:smooth; overflow-y:scroll; scrollbar-gutter:stable; }
+  body { margin:0; background:#fff; color:var(--color-charcoal); font-family:var(--font-sans); overflow-x:clip; -webkit-font-smoothing:antialiased; }
+  input, select, textarea, button { font-family:var(--font-sans); }
+  h1, h2, h3, h4, blockquote { font-family:var(--font-display); }
+  a { color:inherit; }
+  [role="button"]:focus-visible, a:focus-visible { outline:2px solid var(--color-yellow); outline-offset:3px; }
+  .nx-desk { display:flex; }
+  .nx-mob { display:none; }
+  @media (max-width:1100px) { .nx-desk { display:none !important; } .nx-mob { display:flex !important; } }
+  @media (min-width:1101px) { .nx-mob-panel { display:none !important; } }
+  .nx-mosaic { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .nx-masonry { columns:3; column-gap:16px; }
+  .nx-subnav { -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent); mask-image:linear-gradient(90deg,#000 88%,transparent); }
+  .nx-ladder { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; height:clamp(300px,34vw,420px); align-items:end; }
+  .nx-ladder > a > div { height:var(--h); }
+  @media (max-width:900px) { .nx-masonry { columns:2; column-gap:10px; --mg:10px; } }
+  @media (max-width:700px) {
+    .nx-hero { min-height:0 !important; }
+    .nx-ladder { grid-template-columns:1fr; height:auto; gap:8px; }
+    .nx-ladder > a > div { height:auto; width:var(--h); min-width:62%; min-height:76px; }
+    .nx-ladder-axis { display:none !important; }
+    .nx-table, .nx-table tbody, .nx-table tr, .nx-table td { display:block; width:auto !important; min-width:0 !important; }
+    .nx-table { min-width:0 !important; }
+    .nx-table thead { display:none; }
+    .nx-table tr { border-top:1px solid var(--color-gray-200); padding:10px 0; }
+    .nx-table td { border:0 !important; padding:4px 14px !important; text-align:left !important; white-space:normal !important; }
+    .nx-table td[data-label]:not(:first-child)::before { content:attr(data-label) ": "; font-weight:600; color:var(--color-gray-700); }
+    .nx-table td:first-child { font-weight:800 !important; color:var(--color-charcoal) !important; }
+  }
+  @media (max-width:760px) { .nx-mosaic { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  .nx-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .nx-skip { position:absolute; left:12px; top:-80px; z-index:100; background:var(--color-yellow); color:var(--color-charcoal); padding:12px 18px; font-weight:800; font-size:14px; text-decoration:none; border-radius:999px; }
+  .nx-skip:focus { top:12px; }
+  .nx-bio-t { display:none; }
+  @media (max-width:700px) {
+    /* steps: number beside the heading instead of above it */
+    .nx-step { display:grid !important; grid-template-columns:auto minmax(0,1fr); column-gap:14px; row-gap:8px !important; align-items:baseline; padding-top:16px !important; }
+    .nx-step > span:first-child { font-size:24px !important; }
+    .nx-step > p { grid-column:1 / -1; }
+    /* icon tiles: icon beside the heading, less padding */
+    .nx-tile { display:grid !important; grid-template-columns:auto minmax(0,1fr); column-gap:14px; row-gap:10px !important; align-items:center; padding:20px !important; }
+    .nx-tile > span:first-child { width:40px !important; height:40px !important; font-size:18px !important; }
+    .nx-tile > p { grid-column:1 / -1; }
+    /* team and quote cards: one row you swipe sideways, next card peeks in */
+    .nx-swipe { display:flex !important; overflow-x:auto; scroll-snap-type:x mandatory; gap:12px !important; margin:0 -20px; padding:4px 20px 16px; scroll-padding-inline:20px; background:none !important; overscroll-behavior-x:contain; }
+    .nx-swipe > * { flex:0 0 min(84%,340px); scroll-snap-align:start; box-sizing:border-box; }
+    .nx-swipe > article { padding:20px; box-shadow:inset 0 0 0 1px rgba(127,127,127,0.28); }
+    .nx-swipe:focus-visible { outline:2px solid var(--color-yellow); outline-offset:-2px; }
+    /* enquiry form: no repeated title (the section heading says it), tighter spacing */
+    .nx-form { gap:20px !important; padding:22px 20px 24px !important; }
+    .nx-form > span:first-child { display:none; }
+    .nx-form > div:first-of-type { gap:14px !important; }
+  }
+  @media (max-width:760px) { @supports selector(:has(*)) {
+    .nx-bio > p { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden; }
+    .nx-bio:has(input:checked) > p { display:block; overflow:visible; }
+    .nx-bio-t { display:inline-flex; align-items:center; min-height:44px; margin-top:4px; cursor:pointer; font-size:12px; font-weight:800; letter-spacing:0.14em; text-transform:uppercase; color:inherit; text-decoration:underline; text-decoration-color:var(--color-yellow); text-underline-offset:4px; }
+    .nx-bio-t input { position:absolute; opacity:0; width:1px; height:1px; margin:0; }
+    .nx-bio-t:has(input:focus-visible) { outline:2px solid var(--color-yellow); outline-offset:3px; }
+    .nx-less, .nx-bio:has(input:checked) .nx-more { display:none; }
+    .nx-bio:has(input:checked) .nx-less { display:inline; }
+  } }
+  /* Buttons: label + round arrow cap; grouped buttons share one gap and fill the width on phones */
+  .nx-btn-cap { flex:none; display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:50%; background:var(--cap); color:var(--cap-ink); }
+  .nx-btn-cap svg { transition:transform 0.2s ease; }
+  .nx-btn:hover .nx-btn-cap svg { transform:translateX(3px); }
+  .nx-btn:focus-visible { outline:3px solid var(--color-cyan); outline-offset:3px; }
+  div:has(> .nx-btn + .nx-btn) { gap:12px !important; }
+  @media (max-width:560px) { div:has(> .nx-btn + .nx-btn) > .nx-btn { flex:1 1 100%; } }
+  /* Section heading + note side by side */
+  .nx-head { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:18px clamp(32px,5vw,80px); align-items:end; }
+  .nx-head > :last-child { max-width:560px !important; }
+  @media (max-width:760px) { .nx-head { grid-template-columns:1fr; } }
+  .nx-hp { position:absolute !important; left:-9999px !important; width:1px; height:1px; overflow:hidden; }
+  .nx-form { position:relative; }
+  .nx-form-msg:empty { display:none; }
+
+  /* ScrollCraft (github.com/nateherkai/scroll-craft). Only the published site sets html.sc-on (static.py), so the
+     design-tool preview and visitors without JavaScript get the plain, fully visible page. */
+  .sc-on .sc-act--pinned { position:relative; }
+  .sc-on .sc-stage { position:sticky; top:0; height:100vh; height:100svh; overflow:clip; }
+  .sc-on [data-sc-parallax] { will-change:transform; }
+  .sc-on [data-sc-reveal] { will-change:clip-path; }
+  [data-sc-count] { font-variant-numeric:tabular-nums; }
+  /* Reduced motion: fewer and gentler, not zero. Parallax (the one movement you don't steer) stops; the scroll-driven
+     wipes, draws and the comparison strike stay, because they only move when the reader scrolls. */
+  @media (prefers-reduced-motion: reduce) { .sc-on [data-sc-parallax] { transform:none !important; } }
+  @media all {
+    /* teacher driven -> student driven: the arrow draws itself, the three dots arrive, the student circle opens */
+    .sc-on .nx-shift[data-sc-act] > div { animation:none; }
+    .sc-on .nx-shift[data-sc-act] .nx-shift-line { stroke-dasharray:1; stroke-dashoffset:calc(1 - clamp(0, (var(--sc-p, 1) - 0.22) * 4, 1)); }
+    .sc-on .nx-shift[data-sc-act] .nx-shift-head { opacity:clamp(0, (var(--sc-p, 1) - 0.44) * 12, 1); }
+    .sc-on .nx-shift[data-sc-act] .nx-shift-dot { opacity:clamp(0, (var(--sc-p, 1) - 0.26 - var(--d) * 0.06) * 14, 1); }
+    .sc-on .nx-shift[data-sc-act] .nx-shift-a { opacity:calc(1 - clamp(0, (var(--sc-p, 1) - 0.42) * 3, 0.45)); }
+    .sc-on .nx-shift[data-sc-act] .nx-shift-b { clip-path:circle(calc(clamp(0, (var(--sc-p, 1) - 0.34) * 6, 1) * 71%) at 50% 50%); }
+    /* programme ladder: each bar rises in turn as the ladder crosses the screen */
+    .sc-on .nx-ladder[data-sc-act] > a { animation:none; }
+    .sc-on .nx-ladder[data-sc-act] > a > div { clip-path:inset(calc((1 - clamp(0, (var(--sc-p, 1) - 0.12 - var(--k) * 0.05) * 5, 1)) * 100%) 0 0 0); }
+  }
+  @media (max-width:700px) {
+    .sc-on .nx-ladder[data-sc-act] > a > div { clip-path:inset(0 calc((1 - clamp(0, (var(--sc-p, 1) - 0.12 - var(--k) * 0.05) * 5, 1)) * 100%) 0 0); }
+  }
+
+  /* Split stage ("Why Big Picture"): the comparison table as a pinned two-sided argument.
+     Plain table first; .nx-split-live (set by nx-scroll.js unless reduced motion) turns on the scroll version. */
+  .nx-split-rows { display:grid; grid-template-columns:1fr 1fr; }
+  .nx-split-row { display:contents; }
+  .nx-split-row > span { padding:18px 22px; font-size:16px; line-height:1.55; border-top:1px solid var(--color-gray-200); }
+  .nx-split-a { color:var(--color-gray-700); }
+  .nx-split-b { color:var(--color-charcoal); font-weight:700; background:rgba(141,198,63,0.12); }
+  .nx-split-hdr > span { padding:16px 22px; font-size:12px; font-weight:800; letter-spacing:0.14em; text-transform:uppercase; background:var(--color-gray-50); color:var(--color-gray-700); }
+  .nx-split-hdr > span + span { background:var(--color-charcoal); color:var(--color-yellow); }
+  .nx-split-end { display:flex; flex-direction:column; gap:22px; align-items:flex-start; padding-top:40px; max-width:620px; }
+  .nx-split-end p { margin:0; font-size:18px; line-height:1.6; color:var(--color-gray-700); }
+  .nx-split-labels, .nx-split-meter { display:none; }
+  .nx-split:not(.nx-split-live) { padding-bottom:clamp(48px,6.5vw,96px); }
+  @media (max-width:700px) {
+    .nx-split-row > span { padding:12px 14px; font-size:15px; }
+    .nx-split-hdr > span { padding:12px 14px; font-size:11px; }
+  }
+  .nx-split-live { background:var(--color-charcoal); }
+  .nx-split-live .sc-stage { --split:50%; background:linear-gradient(90deg, var(--color-gray-50) var(--split), var(--color-charcoal) var(--split)); }
+  .nx-split-live .nx-split-inner { position:absolute; inset:0; box-sizing:border-box; }
+  .nx-split-live .nx-split-labels { display:grid; grid-template-columns:1fr 1fr; position:absolute; left:clamp(20px,4vw,32px); right:clamp(20px,4vw,32px); top:var(--nx-top, 140px); z-index:2; pointer-events:none; }
+  .nx-split-live .nx-split-labels > span { padding:0 clamp(16px,4vw,56px); font-size:12px; font-weight:800; letter-spacing:0.16em; text-transform:uppercase; color:var(--color-gray-700); }
+  .nx-split-live .nx-split-labels > span + span { color:var(--color-yellow); }
+  .nx-split-live .nx-split-meter { display:block; position:absolute; left:calc(50% - 1px); top:var(--nx-top, 140px); bottom:28px; width:3px; background:rgba(255,255,255,0.14); z-index:2; }
+  .nx-split-live .nx-split-meter > i { position:absolute; inset:0; background:var(--color-yellow); transform-origin:50% 0; transform:scaleY(var(--prog, 0)); }
+  .nx-split-live .nx-split-window { position:absolute; left:clamp(20px,4vw,32px); right:clamp(20px,4vw,32px); top:calc(var(--nx-top, 140px) + 36px); bottom:0; overflow:hidden;
+    -webkit-mask-image:linear-gradient(180deg, transparent 0, #000 14%, #000 82%, transparent 100%); mask-image:linear-gradient(180deg, transparent 0, #000 14%, #000 82%, transparent 100%); }
+  .nx-split-live .nx-split-rows { will-change:transform; transform:translate3d(0, var(--ty, 0px), 0); }
+  .nx-split-live .nx-split-hdr { display:none; }
+  .nx-split-live .nx-split-row > span { border:0; background:none; padding:clamp(14px,2.4vh,26px) clamp(16px,4vw,56px); font-family:var(--font-display); font-weight:800;
+    font-size:clamp(17px,2vw,28px); line-height:1.25; text-wrap:balance; transition:opacity 0.18s linear; }
+  .nx-split-live .nx-split-a { color:var(--color-charcoal); }
+  .nx-split-live .nx-split-a > span { background:linear-gradient(var(--color-red-deep), var(--color-red-deep)) no-repeat 0 58% / var(--s, 0%) 3px; }
+  .nx-split-live .nx-split-b { color:#fff; }
+  .nx-split-live .nx-split-end { position:absolute; left:clamp(16px,6vw,96px); right:clamp(16px,6vw,96px); bottom:clamp(40px,12vh,120px); max-width:720px; padding:0; z-index:3;
+    opacity:var(--end, 0); visibility:var(--endvis, hidden); }
+  .nx-split-live .nx-split-end h2 { color:#fff !important; }
+  .nx-split-live .nx-split-end p { color:rgba(255,255,255,0.86) !important; }
+  @media (max-width:700px) {
+    .nx-split-live .nx-split-row > span { font-size:15px; line-height:1.35; padding:12px 14px; font-family:var(--font-sans); }
+    .nx-split-live .nx-split-labels > span { padding:0 14px; font-size:11px; }
+    .nx-split-live .nx-split-window { top:calc(var(--nx-top, 140px) + 52px); }
+  }
+
+
+  /* ---------------- Motion pass 2 */
+  /* colour sections open out from a rounded card to the full width */
+  .nx-bloom { animation:bloom linear both; animation-timeline:view(); animation-range:entry 0% entry 95%; }
+  @keyframes bloom { from { clip-path:inset(5% 4% 0 4% round 36px); } to { clip-path:inset(0 0 0 0 round 0); } }
+  /* long statements light up word by word as they move up the screen */
+  .nx-rw { animation:readIn linear both; animation-timeline:view(); animation-range:cover 8% cover 42%; }
+  @keyframes readIn { from { opacity:0.16; } to { opacity:1; } }
+  /* small labels spread into place */
+  .nx-eb { display:inline-block; animation:track linear both; animation-timeline:view(); animation-range:entry 10% cover 28%; }
+  @keyframes track { from { opacity:0; letter-spacing:0.6em; } to { opacity:1; } }
+  /* hero photo pushes in as you leave; the no-photo heroes turn their big mark */
+  .nx-hero-media { animation:heroZoom linear both; animation-timeline:--hero; animation-range:exit 0% exit 100%; }
+  @keyframes heroZoom { to { transform:scale(1.16); } }
+  .nx-hero > svg { animation:heroGlyph linear both; animation-timeline:--hero; animation-range:exit 0% exit 100%; }
+  @keyframes heroGlyph { to { transform:rotate(22deg) scale(1.25); } }
+  /* step numbers flip up */
+  .nx-num { display:inline-block; transform-origin:0 100%; animation:numUp linear both; animation-timeline:view(); animation-range:entry 15% cover 32%; }
+  @keyframes numUp { from { opacity:0; transform:translateY(70%) rotate(-14deg); } to { opacity:1; transform:none; } }
+  /* feature icons pop */
+  .nx-tile > span:first-child { animation:pop linear both; animation-timeline:view(); animation-range:entry 35% cover 34%; }
+  @keyframes pop { 0% { transform:scale(0) rotate(-120deg); } 70% { transform:scale(1.18) rotate(8deg); } 100% { transform:none; } }
+  /* contact rows slide in one by one */
+  .nx-cl { animation:slideIn linear both; animation-timeline:view(); animation-range:entry 10% cover 28%; }
+  @keyframes slideIn { from { opacity:0; transform:translateX(-40px); } to { opacity:1; transform:none; } }
+  /* the enquiry form swings up into place */
+  .nx-form { transform-origin:100% 100%; animation:formIn linear both; animation-timeline:view(); animation-range:entry 0% cover 34%; }
+  @keyframes formIn { from { opacity:0; transform:translateY(90px) rotate(3.5deg); } to { opacity:1; transform:none; } }
+  /* testimonials: portrait opens like an iris, a giant quote mark drifts behind */
+  .nx-quotes { view-timeline:--qs; }
+  .nx-qpic { animation:iris linear both; animation-timeline:view(); animation-range:entry 25% cover 40%; }
+  @keyframes iris { from { clip-path:circle(0% at 50% 50%); transform:rotate(-30deg); } to { clip-path:circle(75% at 50% 50%); transform:none; } }
+  .nx-qmark { position:absolute; left:-2vw; top:-14vw; font-family:var(--font-display); font-weight:900; font-size:clamp(260px,42vw,640px); line-height:1;
+      color:rgba(255,255,255,0.22); pointer-events:none; animation:qDrift linear both; animation-timeline:--qs; animation-range:cover 0% cover 100%; }
+  @keyframes qDrift { from { transform:translateY(-12%) rotate(-8deg); } to { transform:translateY(22%) rotate(6deg); } }
+  /* footer: the wordmark rises out of the bottom edge */
+  .nx-foot-mark { overflow:clip; margin-top:8px; }
+  .nx-foot-mark svg { width:100%; height:auto; color:var(--color-yellow); animation:footRise linear both; animation-timeline:view(); animation-range:entry 0% entry 100%; }
+  @keyframes footRise { from { transform:translateY(70%); } to { transform:none; } }
+  /* hover life (uses translate/scale so it stacks with the scroll animations) */
+  .nx-grid > article, .nx-tile, .nx-ladder > a > div { transition:translate 0.35s cubic-bezier(0.2,0.7,0.3,1), box-shadow 0.35s ease; }
+  .nx-grid > article:hover, .nx-tile:hover { translate:0 -6px; }
+  .nx-tile:hover { box-shadow:0 22px 44px rgba(45,50,54,0.12); }
+  .nx-ladder > a:hover > div { translate:0 -10px; }
+  .nx-grid > article img { transition:filter 0.4s ease; }
+  .nx-grid > article:hover img { filter:none !important; }
+  .nx-ph img, .nx-vid > img, .nx-rail-ph img { transition:scale 0.7s cubic-bezier(0.2,0.7,0.3,1); }
+  .nx-ph:hover img, .nx-vid:hover > img, .nx-rail-ph:hover img { scale:1.06; }
+  .nx-play { transition:scale 0.3s cubic-bezier(0.2,0.7,0.3,1); }
+  .nx-vid:hover .nx-play { scale:1.14; }
+  .nx-btn { transition:background 0.2s ease, color 0.2s ease, scale 0.15s ease; }
+  .nx-btn:active { scale:0.96; }
+  .nx-btn-cap { transition:rotate 0.3s cubic-bezier(0.2,0.7,0.3,1); }
+  .nx-btn:hover .nx-btn-cap { rotate:-45deg; }
+
+  /* ---------------- Motion layer (scroll-driven CSS; browsers without scroll timelines show everything still) */
+  /* headings: each word rises out of its own mask as the heading scrolls in */
+  .nx-wd { display:inline-block; overflow:clip; overflow-clip-margin:0.12em; vertical-align:top; }
+  .nx-wd > span { display:inline-block; animation:wordUp linear both; animation-timeline:view(); animation-range:entry calc(8% + var(--i) * 4%) entry calc(78% + var(--i) * 4%); }
+  @keyframes wordUp { from { transform:translateY(108%); } to { transform:none; } }
+  /* photos: the frame opens from a smaller window and the picture settles from a slight zoom */
+  .nx-ph { view-timeline:--ph; animation:phOpen linear both; animation-timeline:--ph; animation-range:entry 0% entry 85%; }
+  .nx-ph img { animation:phZoom linear both; animation-timeline:--ph; animation-range:entry 0% cover 55%; }
+  @keyframes phOpen { from { clip-path:inset(10% 7% 10% 7%); } to { clip-path:inset(0 0 0 0); } }
+  @keyframes phZoom { from { transform:scale(1.16); } to { transform:scale(1); } }
+  /* full-width photo band: slow push-in while it crosses the screen */
+  .nx-band { view-timeline:--band; }
+  .nx-band > img { animation:bandDrift linear both; animation-timeline:--band; animation-range:cover 0% cover 100%; }
+  @keyframes bandDrift { from { transform:scale(1.18) translateY(-4%); } to { transform:scale(1.02) translateY(3%); } }
+  /* cards and facts arrive one after another */
+  .nx-grid > * { animation:riseIn linear both; animation-timeline:view(); animation-range:entry 0% cover 24% !important; }
+  .nx-grid > :nth-child(3n+2) { animation-range:entry 10% cover 31% !important; }
+  .nx-grid > :nth-child(3n+3) { animation-range:entry 20% cover 38% !important; }
+  /* numbered steps: the coloured rule draws across */
+  .nx-step { position:relative; border-top-color:transparent !important; }
+  .nx-step::before { content:""; position:absolute; left:0; right:0; top:-3px; height:3px; background:var(--c); animation:drawX linear both; animation-timeline:view(); animation-range:entry 30% cover 40%; }
+  @keyframes drawX { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0 0 0 0); } }
+  /* hero: the copy lifts away and the photo darkens as you leave */
+  .nx-hero { view-timeline:--hero; }
+  .nx-hero-copy { animation:heroOut linear both; animation-timeline:--hero; animation-range:exit 0% exit 75%; }
+  @keyframes heroOut { to { opacity:0; transform:translateY(-70px); } }
+  /* videos: thumbnail settles; a ring keeps calling from the play button */
+  .nx-vid { view-timeline:--vid; }
+  .nx-vid > img { animation:phZoom linear both; animation-timeline:--vid; animation-range:entry 0% cover 55%; }
+  .nx-play::before { content:""; position:absolute; inset:0; border-radius:50%; border:2px solid var(--color-yellow); animation:ring 2.6s cubic-bezier(0.2,0.7,0.3,1) infinite; }
+  @keyframes ring { from { transform:scale(1); opacity:0.9; } to { transform:scale(1.75); opacity:0; } }
+  /* microschool cards: the big n-e-x-+ mark drifts and turns as the card crosses the screen */
+  .nx-panel { view-timeline:--pn; }
+  .nx-panel > svg { animation:glyph linear both; animation-timeline:--pn; animation-range:cover 0% cover 100%; }
+  .nx-panel > img { animation:bandDrift linear both; animation-timeline:--pn; animation-range:cover 0% cover 100%; }
+  @keyframes glyph { from { transform:translateY(90px) rotate(-10deg); } to { transform:translateY(-90px) rotate(8deg); } }
+
+  /* ---------------- Photo rail: a pinned sideways walk through the campus (ScrollCraft pin + nx-scroll.js) */
+  .nx-rail-track { display:flex; gap:clamp(12px,1.6vw,20px); align-items:center; overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding-inline:clamp(20px,4vw,32px); padding:0 clamp(20px,4vw,32px) 12px; }
+  .nx-rail-track > * { flex:none; scroll-snap-align:start; }
+  .nx-rail-intro { width:min(440px,82vw); display:flex; flex-direction:column; gap:20px; padding-right:clamp(8px,3vw,40px); box-sizing:border-box; }
+  .nx-rail-ph { margin:0; height:clamp(260px,58vh,600px); overflow:clip; background:var(--color-gray-200); }
+  .nx-rail-ph img { display:block; height:100%; width:auto; }
+  .nx-rail-bar { display:none; }
+  .sc-on .nx-rail-live { padding:0 !important; }
+  .sc-on .nx-rail-live .nx-rail-stage { display:flex; flex-direction:column; justify-content:center; padding-top:var(--nx-top, 100px); box-sizing:border-box; }
+  .sc-on .nx-rail-live .nx-rail-track { overflow:visible; scroll-snap-type:none; padding:0 clamp(20px,4vw,32px);
+      transform:translate3d(calc(var(--rp, 0) * var(--travel, 0) * -1px), 0, 0); will-change:transform; }
+  .sc-on .nx-rail-live .nx-rail-ph img { transform:scale(calc(1.12 - var(--near, 0) * 0.12)); }
+  .sc-on .nx-rail-live .nx-rail-bar { display:block; position:absolute; left:clamp(20px,4vw,32px); right:clamp(20px,4vw,32px); bottom:clamp(20px,4vh,40px); height:3px; background:var(--color-gray-200); }
+  .sc-on .nx-rail-live .nx-rail-bar i { display:block; height:100%; background:var(--color-yellow); transform-origin:left; transform:scaleX(var(--rp, 0)); }
+  @media (max-width:700px) { .nx-rail-ph { height:clamp(200px,58vw,320px); } .nx-rail-intro { width:80vw; } }
+  @keyframes riseIn { from { opacity:0; transform:translateY(34px); } to { opacity:1; transform:none; } }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+  @keyframes wipeUp { from { clip-path:inset(100% 0 0 0); transform:translateY(22px); } to { clip-path:inset(0 0 0 0); transform:none; } }
+  @keyframes zoomOut { from { transform:scale(1.14); } to { transform:scale(1); } }
+
+  /* Reduced motion: fewer and gentler, not zero. Fades and wipes stay; travel, zoom and loops stop. */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior:auto !important; }
+    @keyframes riseIn { from { opacity:0; } to { opacity:1; } }
+    @keyframes wipeUp { from { clip-path:inset(100% 0 0 0); } to { clip-path:inset(0 0 0 0); } }
+    @keyframes zoomOut { from { opacity:1; } to { opacity:1; } }
+    @keyframes wordUp { from { opacity:0; } to { opacity:1; } }
+    @keyframes phZoom { from { opacity:1; } to { opacity:1; } }
+    @keyframes bandDrift { from { opacity:1; } to { opacity:1; } }
+    @keyframes glyph { from { opacity:1; } to { opacity:1; } }
+    @keyframes heroOut { to { opacity:0.15; } }
+    .nx-play::before { animation:none; opacity:0; }
+    .sc-on .nx-rail-live .nx-rail-ph img { transform:none; }
+
+    @keyframes heroZoom { to { opacity:1; } }
+    @keyframes heroGlyph { to { opacity:1; } }
+    @keyframes track { from { opacity:0; } to { opacity:1; } }
+    @keyframes numUp { from { opacity:0; } to { opacity:1; } }
+    @keyframes pop { from { opacity:0; } to { opacity:1; } }
+    @keyframes slideIn { from { opacity:0; } to { opacity:1; } }
+    @keyframes formIn { from { opacity:0; } to { opacity:1; } }
+    @keyframes iris { from { clip-path:circle(0% at 50% 50%); } to { clip-path:circle(75% at 50% 50%); } }
+    @keyframes qDrift { to { opacity:1; } }
+    @keyframes footRise { from { opacity:0; } to { opacity:1; } }
+    .nx-grid > article:hover, .nx-tile:hover, .nx-ladder > a:hover > div { translate:none; }
+    .nx-ph:hover img, .nx-vid:hover > img, .nx-rail-ph:hover img, .nx-vid:hover .nx-play { scale:none; }
+    .nx-btn:hover .nx-btn-cap { rotate:none; }
+  }
+</style>
+<style>:root{--b-navBg:rgba(24,28,32,0.28);--b-navBlur:none;--b-navBorder:rgba(255,255,255,0.14);--b-navInk:#fff;--b-navLine:rgba(255,255,255,0.5);--b-mobileOpen:none;--b-videoOpen:none;--b-videoSrc:about:blank;--b-menu_bp:none;--b-caret_bp:none;--b-menu_schools:none;--b-caret_schools:none;--b-menu_adm:none;--b-caret_adm:none;--b-qop0:1;--b-qvis0:visible;--b-qhid0:false;--b-qdot0:var(--color-charcoal);--b-qop1:0;--b-qvis1:hidden;--b-qhid1:true;--b-qdot1:rgba(45,50,54,0.32);--b-qop2:0;--b-qvis2:hidden;--b-qhid2:true;--b-qdot2:rgba(45,50,54,0.32);--b-qop3:0;--b-qvis3:hidden;--b-qhid3:true;--b-qdot3:rgba(45,50,54,0.32)}
+.h0:hover{color:var(--color-yellow) !important}.h1:hover{background:#fff !important;color:var(--color-charcoal) !important}</style>
+<meta property="og:url" content="https://samvitakg.github.io/next-school-redesign/thank-you-for-enquiring-at-nextplus/">
+<meta property="og:image" content="https://samvitakg.github.io/next-school-redesign/assets/web/r/exterior-day-1200.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["EducationalOrganization","Organization"],"@id":"https://www.nextschool.org/#organization","name":"NEXT School","url":"https://www.nextschool.org/","logo":"https://www.nextschool.org/assets/web/next-logo-box-cut.png","description":"India’s first Big Picture Learning school and an IB World School in Mulund, Mumbai, with microschools in Lower Parel and South Goa.","email":"contact@nextschool.org","telephone":"+91 85911 03781","sameAs":["https://www.facebook.com/nextschoolmulund/","https://www.instagram.com/next.school/","https://www.linkedin.com/company/next-school-mumbai","https://www.youtube.com/channel/UCEb1b2lWpBA0Ux4wi8A4yJA"]},{"@type":"WebPage","@id":"https://www.nextschool.org/thank-you-for-enquiring-at-nextplus/#webpage","url":"https://www.nextschool.org/thank-you-for-enquiring-at-nextplus/","name":"Thank you for your interest in NEXT","description":"Thank you for your interest in NEXT School.","inLanguage":"en-IN","isPartOf":{"@id":"https://www.nextschool.org/#website"},"publisher":{"@id":"https://www.nextschool.org/#organization"}}]}</script>
+</head>
+<body>
+<a class="nx-skip" href="#main">Skip to content</a>
+<header style="position:fixed;top:0;left:0;right:0;z-index:60;height:76px;background:var(--b-navBg);backdrop-filter:var(--b-navBlur);-webkit-backdrop-filter:var(--b-navBlur);border-bottom:1px solid var(--b-navBorder);transition:background 0.3s ease,border-color 0.3s ease">
+  <div style="max-width:1320px;height:100%;box-sizing:border-box;margin:0 auto;padding:0 clamp(20px,4vw,32px);display:flex;align-items:center;justify-content:space-between;gap:16px">
+    <a href="../" aria-label="NEXT School home" style="display:block;flex:none;color:var(--b-navInk);transition:color 0.3s ease"><svg viewBox="4 106 792 193" width="114.9" height="28" role="img" aria-label="NEXT" style="display:block;color:currentColor;"><g fill="currentColor"><path d="M4 298V205a96.5 96.5 0 0 1 193 0v93h-44v-93a52.5 52.5 0 0 0-105 0v93z"></path><path d="M225 114h155v41H225zM225 185h155v41H225zM225 258h155v41H225z"></path><path d="M677 108h46v73h73v45h-73v73h-46v-73h-73v-45h73z"></path></g><path d="M424.5 122L586.5 284M586.5 122L424.5 284" stroke="currentColor" stroke-width="44" fill="none"></path></svg></a>
+    <nav class="nx-desk" style="align-items:center"><a class="h0" href="../big-picture/" style="display:flex;align-items:center;padding:12px 14px;font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--b-navInk);text-decoration:none;white-space:nowrap;transition:color 0.3s ease;box-shadow:none">Big Picture</a><a class="h0" href="../about-us/" style="display:flex;align-items:center;padding:12px 14px;font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--b-navInk);text-decoration:none;white-space:nowrap;transition:color 0.3s ease;box-shadow:none">About Us</a><a class="h0" href="../mulund/" style="display:flex;align-items:center;padding:12px 14px;font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--b-navInk);text-decoration:none;white-space:nowrap;transition:color 0.3s ease;box-shadow:none">Schools</a><a class="h0" href="../lower-parel/" style="display:flex;align-items:center;padding:12px 14px;font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--b-navInk);text-decoration:none;white-space:nowrap;transition:color 0.3s ease;box-shadow:none">Microschools</a><a class="h0" href="../admissions/" style="display:flex;align-items:center;padding:12px 14px;font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--b-navInk);text-decoration:none;white-space:nowrap;transition:color 0.3s ease;box-shadow:none">Admissions</a><a class="h0" href="../careers/" style="display:flex;align-items:center;padding:12px 14px;font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--b-navInk);text-decoration:none;white-space:nowrap;transition:color 0.3s ease;box-shadow:none">Careers</a><a class="h0" href="../contact/" style="display:flex;align-items:center;padding:12px 14px;font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--b-navInk);text-decoration:none;white-space:nowrap;transition:color 0.3s ease;box-shadow:none">Contact</a></nav>
+    <a class="nx-mob" href="../contact/#enquire" style="margin-left:auto;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;background:var(--color-yellow);color:var(--color-charcoal);font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;text-decoration:none">Register</a>
+    <span class="nx-mob" role="button" tabIndex="0" aria-label="Menu" data-on-click="toggleMobile" style="align-items:center;gap:10px;cursor:pointer;color:var(--b-navInk);font-size:11px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase"><span data-bind="mobileLabel">Menu</span><span style="width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--b-navLine);display:flex;align-items:center;justify-content:center;font-size:16px"><span data-bind="mobileIcon">≡</span></span></span>
+  </div>
+</header>
+<div class="nx-mob-panel" style="display:var(--b-mobileOpen);position:fixed;inset:0;z-index:55;background:var(--color-charcoal);overflow-y:auto;padding:100px clamp(20px,4vw,32px) 48px;box-sizing:border-box;flex-direction:column;animation:fadeIn 0.2s ease both"><div style="border-top:1px solid rgba(255,255,255,0.14);padding:6px 0"><a href="../big-picture/" style="display:block;padding:12px 0;font-family:var(--font-display);font-size:22px;font-weight:800;text-transform:uppercase;color:#fff;text-decoration:none">Big Picture</a><div style="display:grid;grid-template-columns:1fr 1fr;column-gap:16px;padding-bottom:8px"><a href="../big-picture/" style="display:block;padding:10px 0;font-size:15px;color:rgba(255,255,255,0.78);text-decoration:none">What is Big Picture?</a><a href="../how-big-picture/" style="display:block;padding:10px 0;font-size:15px;color:rgba(255,255,255,0.78);text-decoration:none">How Big Picture works</a><a href="../why-big-picture/" style="display:block;padding:10px 0;font-size:15px;color:rgba(255,255,255,0.78);text-decoration:none">Why Big Picture?</a><a href="../big-picture-benefits/" style="display:block;padding:10px 0;font-size:15px;color:rgba(255,255,255,0.78);text-decoration:none">Benefits of Big Picture</a></div></div><div style="border-top:1px solid rgba(255,255,255,0.14);padding:6px 0"><a href="../about-us/" style="display:block;padding:12px 0;font-family:var(--font-display);font-size:22px;font-weight:800;text-transform:uppercase;color:#fff;text-decoration:none">About Us</a></div><div style="border-top:1px solid rgba(255,255,255,0.14);padding:6px 0"><a href="../mulund/" style="display:block;padding:12px 0;font-family:var(--font-display);font-size:22px;font-weight:800;text-transform:uppercase;color:#fff;text-decoration:none">Schools</a><div style="display:grid;grid-template-columns:1fr 1fr;column-gap:16px;padding-bottom:8px"><a href="../mulund/" style="display:block;padding:10px 0;font-size:15px;color:rgba(255,255,255,0.78);text-decoration:none">Mulund</a><a href="../mulund/programs/" style="display:block;padding:10px 0;font-size:15px;color:rgba(255,255,255,0.78);text-decoration:none">Programs</a><a href="../mulund/curriculum/" style="display:block;padding:10px 0;font-size:15px;color:rgba(255,255,255,0.78);text-decoration:none">IB curriculum</a><a href="../mulund/next-steps-montessori-preschool-mulund/" style="display:block;padding:10px 0;font-size:15px;color:rgba(255,255,255,0.78);text-decoration:none">NEXT Steps</a><a href="../mulund/free-to-learn/" style="display:block;padding:10px 0;font-size:15px;color:rgba(255,255,255,0.78);text-decoration:none">Free to Learn</a><a href="../mulund/plus/" style="display:block;padding:10px 0;font-size:15px;color:rgba(255,255,255,0.78);text-decoration:none">NEXT Plus</a><a href="../mulund/hub/" style="display:block;padding:10px 0;font-size:15px;color:rgba(255,255,255,0.78);text-decoration:none">NEXT Hub</a><a href="../mulund/design/" style="display:block;padding:10px 0;font-size:15px;color:rgba(255,255,255,0.78);text-decoration:none">School design</a><a href="../mulund/admissions/" style="display:block;padding:10px 0;font-size:15px;color:rgba(255,255,255,0.78);text-decoration:none">Admissions &amp; fees</a></div></div><div style="border-top:1px solid rgba(255,255,255,0.14);padding:6px 0"><a href="../lower-parel/" style="display:block;padding:12px 0;font-family:var(--font-display);font-size:22px;font-weight:800;text-transform:uppercase;color:#fff;text-decoration:none">Microschools</a><div style="display:grid;grid-template-columns:1fr 1fr;column-gap:16px;padding-bottom:8px"><a href="../lower-parel/" style="display:block;padding:10px 0;font-size:15px;color:rgba(255,255,255,0.78);text-decoration:none">Lower Parel</a><a href="../lower-parel/next-steps-montessori-preschool/" style="display:block;padding:10px 0;font-size:15px;color:rgba(255,255,255,0.78);text-decoration:none">NEXT Steps Montessori</a><a href="../lower-parel/admissions/" style="display:block;padding:10px 0;font-size:15px;color:rgba(255,255,255,0.78);text-decoration:none">Admissions &amp; fees</a><a href="../lower-parel/disclaimer/" style="display:block;padding:10px 0;font-size:15px;color:rgba(255,255,255,0.78);text-decoration:none">Status of NEXT, Lower Parel</a><a href="../south-goa/" style="display:block;padding:10px 0;font-size:15px;color:rgba(255,255,255,0.78);text-decoration:none">South Goa</a><a href="../south-goa/goa-montessori/" style="display:block;padding:10px 0;font-size:15px;color:rgba(255,255,255,0.78);text-decoration:none">Montessori</a><a href="../south-goa/admissions/" style="display:block;padding:10px 0;font-size:15px;color:rgba(255,255,255,0.78);text-decoration:none">Admissions &amp; fees</a><a href="../south-goa/disclaimer/" style="display:block;padding:10px 0;font-size:15px;color:rgba(255,255,255,0.78);text-decoration:none">Status of NEXT, South Goa</a></div></div><div style="border-top:1px solid rgba(255,255,255,0.14);padding:6px 0"><a href="../admissions/" style="display:block;padding:12px 0;font-family:var(--font-display);font-size:22px;font-weight:800;text-transform:uppercase;color:#fff;text-decoration:none">Admissions</a><div style="display:grid;grid-template-columns:1fr 1fr;column-gap:16px;padding-bottom:8px"><a href="../admissions/" style="display:block;padding:10px 0;font-size:15px;color:rgba(255,255,255,0.78);text-decoration:none">All schools</a><a href="../mulund/admissions/" style="display:block;padding:10px 0;font-size:15px;color:rgba(255,255,255,0.78);text-decoration:none">Mulund, Mumbai</a><a href="../lower-parel/admissions/" style="display:block;padding:10px 0;font-size:15px;color:rgba(255,255,255,0.78);text-decoration:none">Lower Parel, Mumbai</a><a href="../south-goa/admissions/" style="display:block;padding:10px 0;font-size:15px;color:rgba(255,255,255,0.78);text-decoration:none">South Goa</a></div></div><div style="border-top:1px solid rgba(255,255,255,0.14);padding:6px 0"><a href="../careers/" style="display:block;padding:12px 0;font-family:var(--font-display);font-size:22px;font-weight:800;text-transform:uppercase;color:#fff;text-decoration:none">Careers</a></div><div style="border-top:1px solid rgba(255,255,255,0.14);padding:6px 0"><a href="../contact/" style="display:block;padding:12px 0;font-family:var(--font-display);font-size:22px;font-weight:800;text-transform:uppercase;color:#fff;text-decoration:none">Contact</a></div><div style="display:flex;flex-wrap:wrap;gap:12px;padding-top:24px"><a href="../contact/#enquire" class="nx-btn h1" style="display:inline-flex;align-items:center;justify-content:space-between;gap:14px;font-size:13px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:8px 8px 8px 24px;min-height:48px;box-sizing:border-box;border-radius:var(--radius-pill,999px);text-decoration:none;transition:background 0.2s ease,color 0.2s ease;text-align:left;line-height:1.25;background:var(--color-yellow);color:var(--color-charcoal);--cap:var(--color-charcoal);--cap-ink:var(--color-yellow)"><span>Register for a 1:1 session</span><span class="nx-btn-cap" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"/></svg></span></a><a href="tel:+918591103781" class="nx-btn h1" style="display:inline-flex;align-items:center;justify-content:space-between;gap:14px;font-size:13px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:8px 8px 8px 24px;min-height:48px;box-sizing:border-box;border-radius:var(--radius-pill,999px);text-decoration:none;transition:background 0.2s ease,color 0.2s ease;text-align:left;line-height:1.25;background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,0.6);--cap:var(--color-yellow);--cap-ink:var(--color-charcoal)"><span>Call +91 85911 03781</span><span class="nx-btn-cap" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"/></svg></span></a></div></div>
+
+<main id="main">
+<section class="nx-hero" data-screen-label="Hero" style="position:relative;min-height:min(64svh,620px);background:var(--color-charcoal);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end">
+<svg viewBox="0 4 394 413" aria-hidden="true" focusable="false" style="display:block;color:#fff;height:auto;position:absolute;right:-4vw;top:92px;width:min(46vw,520px);opacity:0.13;pointer-events:none"><g fill="currentColor"><path transform="translate(-4,-104)" d="M4 298V205a96.5 96.5 0 0 1 193 0v93h-44v-93a52.5 52.5 0 0 0-105 0v93z"></path><path transform="translate(1,-105)" d="M225 114h155v41H225zM225 185h155v41H225zM225 258h155v41H225z"></path><path transform="translate(-402,115)" d="M677 108h46v73h73v45h-73v73h-46v-73h-73v-45h73z"></path></g><path transform="translate(-409,117)" d="M424.5 122L586.5 284M586.5 122L424.5 284" stroke="currentColor" stroke-width="44" fill="none"></path></svg>
+<div class="nx-hero-copy" style="position:relative;box-sizing:border-box;max-width:1320px;margin:0 auto;width:100%;padding:124px clamp(20px,4vw,32px) clamp(40px,7vw,88px);display:flex;flex-direction:column;gap:clamp(18px,2.4vw,26px)">
+  <span style="font-size:12px;font-weight:800;letter-spacing:0.18em;text-transform:uppercase;color:var(--color-yellow);animation:fadeIn 0.8s 0.1s ease both">NEXT Plus</span>
+  <h1 style="margin:0;font-size:clamp(36px,min(7vw,11vh),104px);line-height:0.92;font-weight:800;text-transform:uppercase;letter-spacing:-0.015em;color:#fff">
+    <span style="display:block;overflow:hidden"><span style="display:block;animation:wipeUp 0.9s 0.14s cubic-bezier(0.16,0.84,0.24,1) both">Thank you</span></span><span style="display:block;overflow:hidden"><span style="display:block;color:var(--color-yellow);animation:wipeUp 0.9s 0.28s cubic-bezier(0.16,0.84,0.24,1) both">for your interest</span></span>
+  </h1>
+  <p style="margin:0;max-width:620px;font-size:clamp(17px,1.5vw,20px);line-height:1.65;color:#fff;text-wrap:pretty;animation:riseIn 0.9s 0.55s ease both">Thank you for initiating the first step towards personalising your child’s learning journey! We shall get in touch with you shortly for next steps.</p>
+  <div style="display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;animation:riseIn 0.9s 0.7s ease both"><a href="../mulund/plus/" class="nx-btn h1" style="display:inline-flex;align-items:center;justify-content:space-between;gap:14px;font-size:13px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:8px 8px 8px 24px;min-height:48px;box-sizing:border-box;border-radius:var(--radius-pill,999px);text-decoration:none;transition:background 0.2s ease,color 0.2s ease;text-align:left;line-height:1.25;background:var(--color-yellow);color:var(--color-charcoal);--cap:var(--color-charcoal);--cap-ink:var(--color-yellow)"><span>Return to website</span><span class="nx-btn-cap" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"/></svg></span></a></div>
+</div>
+</section>
+</main>
+<footer data-screen-label="Footer" style="background:var(--color-charcoal);padding:72px clamp(20px,4vw,32px) 32px">
+  <div style="max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:48px">
+    <div class="nx-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:clamp(32px,4vw,48px)">
+      <a href="../" aria-label="NEXT School home" style="align-self:flex-start;color:#fff"><svg viewBox="4 106 792 193" width="139.5" height="34" role="img" aria-label="NEXT" style="display:block;color:currentColor;"><g fill="currentColor"><path d="M4 298V205a96.5 96.5 0 0 1 193 0v93h-44v-93a52.5 52.5 0 0 0-105 0v93z"></path><path d="M225 114h155v41H225zM225 185h155v41H225zM225 258h155v41H225z"></path><path d="M677 108h46v73h73v45h-73v73h-46v-73h-73v-45h73z"></path></g><path d="M424.5 122L586.5 284M586.5 122L424.5 284" stroke="currentColor" stroke-width="44" fill="none"></path></svg></a>
+      <div style="display:flex;flex-direction:column;gap:0"><span style="font-size:11px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:var(--color-yellow);padding-bottom:6px">Big Picture Learning</span><a class="h0" href="../big-picture/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">What is Big Picture?</a><a class="h0" href="../how-big-picture/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">How Big Picture works</a><a class="h0" href="../why-big-picture/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">Why Big Picture?</a><a class="h0" href="../big-picture-benefits/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">Benefits of Big Picture</a></div>
+      <div style="display:flex;flex-direction:column;gap:0"><span style="font-size:11px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:var(--color-yellow);padding-bottom:6px">Schools</span><a class="h0" href="../mulund/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">Mulund, Mumbai</a><a class="h0" href="../mulund/programs/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">Programs at Mulund</a><a class="h0" href="../mulund/hub/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">NEXT Hub</a><a class="h0" href="../lower-parel/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">Lower Parel, Mumbai</a><a class="h0" href="../south-goa/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">South Goa</a><a class="h0" href="../admissions/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">Admissions &amp; fees</a></div>
+      <div style="display:flex;flex-direction:column;gap:0"><span style="font-size:11px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:var(--color-yellow);padding-bottom:6px">NEXT School</span><a class="h0" href="../about-us/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">About Us</a><a class="h0" href="../careers/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">Careers</a><a class="h0" href="../contact/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">Contact</a></div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <span style="font-size:10px;font-weight:800;letter-spacing:0.18em;text-transform:uppercase;color:var(--color-yellow)">Get in touch</span>
+        <span style="font-size:14px;line-height:1.7;color:#fff">contact@nextschool.org<br>admissions@nextschool.org</span>
+        <span style="font-size:14px;line-height:1.7;color:#fff">+91 85911 03781<br><span style="color:rgba(255,255,255,0.6)">9.00 AM to 5.00 PM</span></span>
+        <span style="font-size:14px;line-height:1.7;color:#fff">Park Road, Off Devi Dayal Road,<br>Mulund W, Mumbai 400080</span>
+      </div>
+    </div>
+    <div class="nx-foot-mark" aria-hidden="true"><svg viewBox="4 106 792 193" width="656.6" height="160" role="img" aria-label="NEXT" style="display:block;color:var(--color-yellow);"><g fill="currentColor"><path d="M4 298V205a96.5 96.5 0 0 1 193 0v93h-44v-93a52.5 52.5 0 0 0-105 0v93z"></path><path d="M225 114h155v41H225zM225 185h155v41H225zM225 258h155v41H225z"></path><path d="M677 108h46v73h73v45h-73v73h-46v-73h-73v-45h73z"></path></g><path d="M424.5 122L586.5 284M586.5 122L424.5 284" stroke="currentColor" stroke-width="44" fill="none"></path></svg></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-top:24px;border-top:1px solid rgba(255,255,255,0.16)">
+      <span style="font-size:12px;color:rgba(255,255,255,0.55)">Copyright © 2026 NEXT School</span>
+      <span style="display:flex;flex-wrap:wrap;gap:4px 18px"><a class="h0" href="https://www.facebook.com/nextschoolmulund/" target="_blank" rel="noopener" style="display:inline-block;padding:10px 0;font-size:13px;font-weight:700;color:#fff;text-decoration:none">Facebook</a><a class="h0" href="https://www.instagram.com/next.school/" target="_blank" rel="noopener" style="display:inline-block;padding:10px 0;font-size:13px;font-weight:700;color:#fff;text-decoration:none">Instagram</a><a class="h0" href="https://www.linkedin.com/company/next-school-mumbai" target="_blank" rel="noopener" style="display:inline-block;padding:10px 0;font-size:13px;font-weight:700;color:#fff;text-decoration:none">LinkedIn</a><a class="h0" href="https://www.youtube.com/channel/UCEb1b2lWpBA0Ux4wi8A4yJA" target="_blank" rel="noopener" style="display:inline-block;padding:10px 0;font-size:13px;font-weight:700;color:#fff;text-decoration:none">YouTube</a><a class="h0" href="https://wa.me/918591103781?text=Hi" target="_blank" rel="noopener" style="display:inline-block;padding:10px 0;font-size:13px;font-weight:700;color:#fff;text-decoration:none">WhatsApp</a></span>
+      <span class="h0" role="button" tabIndex="0" data-on-click="toTop" style="display:flex;align-items:center;gap:10px;padding:12px 0;font-size:12px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#fff;cursor:pointer">Back to top ↑</span>
+    </div>
+  </div>
+</footer>
+<div data-on-click="closeVideo" style="display:var(--b-videoOpen);position:fixed;inset:0;z-index:80;background:rgba(20,22,24,0.94);align-items:center;justify-content:center;padding:5vw;animation:fadeIn 0.25s ease both;cursor:zoom-out">
+  <div style="width:100%;max-width:1100px;aspect-ratio:16/9;background:#000">
+    <iframe src="about:blank" data-bind-src="videoSrc" title="NEXT School video" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen frameBorder="0" style="width:100%;height:100%;border:0;display:block"></iframe>
+  </div>
+  <span style="position:absolute;top:26px;right:30px;font-size:12px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#fff">Close ✕</span>
+</div>
+<script>
+(function(){
+  var R=document.documentElement, V={}, C;
+  function DCLogic(){ this.state={}; }
+  DCLogic.prototype.setState=function(u){ var p=typeof u==='function'?u(this.state):u; this.state=Object.assign({},this.state,p); render(); };
+  window.DCLogic=DCLogic;
+  class Component extends DCLogic {
+  tabGroups = {};
+  state = { scrolled: false, menu: null, mobile: false, video: null, list: false, quote: 0, tabs: {} };
+  quotes = [{"text": "“We’ll follow the example of places like the Met Center in Rhode Island (first Big Picture school) that give students that individual attention, while also preparing them through real-world, hands-on training for the possibility of succeeding in a career.”", "name": "Barack Obama", "role": "44th President of the United States"}, {"text": "In 2001, the Bill and Melinda Gates Foundation announced that the Met (first Big Picture school) was its favourite high school in America, and that the U.S. needed more schools like it, providing Big Picture Learning with two large grants to replicate its design nationwide.", "name": "Bill and Melinda Gates Foundation", "role": ""}, {"text": "“Big Picture Learning has redefined — indeed, revolutionized schooling. By bringing students and their interests to the forefront, it is a model of student-centered learning, which is key to intrinsically motivating students.”", "name": "Clayton Christensen", "role": "Harvard Business School Professor and Author of ‘Disrupting Class’"}, {"text": "“Big Picture is the ‘iPhone’ of education to the ‘walkman’ of old. I’d be proud and eager to send my own kids to a Big Picture school.”", "name": "Mark Ecko", "role": "Billionaire entrepreneur, fashion designer and philanthropist"}];
+
+  componentDidMount() {
+    this._onScroll = () => {
+      const s = (window.scrollY || 0) > 40;
+      if (s !== this.state.scrolled) this.setState({ scrolled: s });
+    };
+    window.addEventListener('scroll', this._onScroll, { passive: true });
+    this._onScroll();
+    this._onDoc = (e) => { if (this.state.menu && !e.target.closest('[data-menu]')) this.setState({ menu: null }); };
+    document.addEventListener('click', this._onDoc);
+    this._onKey = (e) => {
+      if (e.key === 'Escape') this.setState({ menu: null, mobile: false, video: null });
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.getAttribute && e.target.getAttribute('role') === 'button') { e.preventDefault(); e.target.click(); }
+    };
+    document.addEventListener('keydown', this._onKey);
+    this._onHash = () => this.syncHash();
+    window.addEventListener('hashchange', this._onHash);
+    this.syncHash();
+    const sn = document.querySelector('.nx-subnav'), cur = sn && sn.querySelector('[aria-current]');
+    if (cur && cur.offsetLeft + cur.offsetWidth > sn.clientWidth) sn.scrollLeft = cur.offsetLeft - 24;
+    if (document.querySelector('[data-quotes]')) {
+      this._timer = setInterval(() => this.setState(s => ({ quote: (s.quote + 1) % this.quotes.length })), 7000);
+    }
+  }
+  componentWillUnmount() {
+    window.removeEventListener('scroll', this._onScroll);
+    window.removeEventListener('hashchange', this._onHash);
+    document.removeEventListener('click', this._onDoc);
+    document.removeEventListener('keydown', this._onKey);
+    clearInterval(this._timer);
+  }
+  syncHash() {
+    const h = (location.hash || '').slice(1).replace(/-/g, '_');
+    for (const g in this.tabGroups) {
+      if (this.tabGroups[g].includes(h)) this.setState(s => ({ tabs: { ...s.tabs, [g]: h } }));
+    }
+  }
+  stopAuto() { clearInterval(this._timer); this._timer = null; }
+
+  renderVals() {
+    const s = this.state;
+    const dark = !s.scrolled || s.mobile;
+    const q = this.quotes[s.quote] || {};
+    const v = {
+      navBg: s.mobile ? 'transparent' : (s.scrolled ? 'rgba(255,255,255,0.96)' : 'rgba(24,28,32,0.28)'),
+      navBlur: s.scrolled && !s.mobile ? 'blur(14px)' : 'none',
+      navBorder: s.scrolled && !s.mobile ? 'var(--color-gray-200)' : 'rgba(255,255,255,0.14)',
+      navInk: dark ? '#fff' : 'var(--color-charcoal)',
+      navLine: dark ? 'rgba(255,255,255,0.5)' : 'rgba(45,50,54,0.4)',
+      mobileOpen: s.mobile ? 'flex' : 'none',
+      mobileLabel: s.mobile ? 'Close' : 'Menu',
+      mobileIcon: s.mobile ? '✕' : '≡',
+      toggleMobile: () => this.setState(st => ({ mobile: !st.mobile, menu: null })),
+      toggleMenu: (e) => { const id = e.currentTarget.dataset.id; this.setState(st => ({ menu: st.menu === id ? null : id })); },
+      play: (e) => { const d = e.currentTarget.dataset; this.setState({ video: d.video, list: d.list === '1' }); },
+      closeVideo: () => this.setState({ video: null }),
+      videoOpen: s.video ? 'flex' : 'none',
+      videoSrc: !s.video ? 'about:blank' : (s.list
+        ? 'https://www.youtube-nocookie.com/embed/videoseries?list=' + s.video + '&autoplay=1&rel=0'
+        : 'https://www.youtube-nocookie.com/embed/' + s.video + '?autoplay=1&rel=0'),
+      setTab: (e) => { const d = e.currentTarget.dataset; this.setState(st => ({ tabs: { ...st.tabs, [d.group]: d.tab } })); },
+      noSubmit: (e) => e.preventDefault(),
+      toTop: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
+      quoteText: q.text, quoteName: q.name, quoteRole: q.role,
+      goQuote: (e) => { this.stopAuto(); this.setState({ quote: +e.currentTarget.dataset.q }); },
+      prevQuote: () => { this.stopAuto(); this.setState(st => ({ quote: (st.quote + this.quotes.length - 1) % this.quotes.length })); },
+      nextQuote: () => { this.stopAuto(); this.setState(st => ({ quote: (st.quote + 1) % this.quotes.length })); }
+    };
+    for (const id of ['bp', 'schools', 'adm']) {
+      v['menu_' + id] = s.menu === id ? 'block' : 'none';
+      v['caret_' + id] = s.menu === id ? 'rotate(180deg)' : 'none';
+    }
+    this.quotes.forEach((_, i) => {
+      v['qop' + i] = s.quote === i ? 1 : 0;
+      v['qvis' + i] = s.quote === i ? 'visible' : 'hidden';
+      v['qhid' + i] = s.quote === i ? 'false' : 'true';
+      v['qdot' + i] = s.quote === i ? 'var(--color-charcoal)' : 'rgba(45,50,54,0.32)';
+    });
+    for (const g in this.tabGroups) {
+      for (const t of this.tabGroups[g]) {
+        const on = s.tabs[g] === t;
+        v['tab_' + g + '_' + t] = on ? 'block' : 'none';
+        v['tabBg_' + g + '_' + t] = on ? 'var(--color-charcoal)' : 'transparent';
+        v['tabInk_' + g + '_' + t] = on ? '#fff' : 'var(--color-charcoal)';
+      }
+    }
+    return v;
+  }
+}
+  var bound=[].slice.call(document.querySelectorAll('[data-bind],[data-bind-src]'));
+  function render(){
+    V=C.renderVals();
+    for(var k in V){ var v=V[k]; if(typeof v==='function'||v==null) continue; R.style.setProperty('--b-'+k, String(v)); }
+    bound.forEach(function(e){
+      var t=e.getAttribute('data-bind'); if(t!=null){ var s=V[t]==null?'':String(V[t]); if(e.textContent!==s) e.textContent=s; }
+      var a=e.getAttribute('data-bind-src'); if(a!=null && e.getAttribute('src')!==V[a]) e.setAttribute('src', V[a]);
+    });
+  }
+  function fire(name, el, ev){ var f=V[name]; if(typeof f==='function') f({currentTarget:el, target:ev.target, preventDefault:function(){ev.preventDefault();}}); }
+  document.addEventListener('click', function(ev){ var el=ev.target.closest('[data-on-click]'); if(el) fire(el.getAttribute('data-on-click'), el, ev); });
+  document.addEventListener('submit', function(ev){ var el=ev.target.closest('[data-on-submit]'); if(el) fire(el.getAttribute('data-on-submit'), el, ev); });
+  C=new Component({});
+  render();
+  if(C.componentDidMount) C.componentDidMount();
+})();
+</script>
+<script src="../assets/web/nx-forms.js" defer></script>
+<a class="nx-badge" href="https://www.nextschool.org" target="_blank" rel="noopener" style="position:fixed;left:16px;bottom:16px;z-index:90;display:flex;align-items:center;gap:8px;background:rgba(24,28,32,0.92);color:#fff;font-family:var(--font-sans);font-size:12px;font-weight:700;letter-spacing:0.02em;padding:10px 14px;border-radius:999px;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,0.25)"><span style="width:8px;height:8px;border-radius:50%;background:var(--color-yellow)"></span><span class="nx-badge-l">Design preview: not the official NEXT School website</span><span class="nx-badge-s">Preview · not the official site</span></a>
+<style>.nx-badge-s{display:none}@media (max-width:700px){.nx-badge-l{display:none}.nx-badge-s{display:inline}a.nx-badge{left:10px!important;bottom:10px!important;padding:7px 11px!important;font-size:11px!important;opacity:0.92}}</style>
+</body>
+</html>

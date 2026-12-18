@@ -148,3 +148,24 @@ collections:
             fields:
               - { name: question, label: Question, widget: string }
               - { name: answer, label: Answer, widget: text }
+
+  - name: settings
+    label: Site settings
+    icon: settings
+    files:
+      - name: settings
+        label: Forms and tracking
+        file: content/settings.json
+        format: json
+        fields:
+          - name: form_endpoint
+            label: Form address (where enquiries are sent)
+            widget: string
+            required: false
+            hint: "The web address from the form service (for example Formspree or a Google Sheet script). Leave empty and the forms say they are not connected."
+          - name: google_tag_manager_id
+            label: Google Tag Manager ID
+            widget: string
+            required: false
+            pattern: ['^(GTM-[A-Z0-9]+)?$', 'Looks like GTM-XXXXXXX']
+            hint: "Only used on the real www.nextschool.org site, never on the preview."
