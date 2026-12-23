@@ -32,11 +32,9 @@
   @media (max-width:1100px) { .nx-desk { display:none !important; } .nx-mob { display:flex !important; } }
   @media (min-width:1101px) { .nx-mob-panel { display:none !important; } }
   .nx-mosaic { grid-template-columns:repeat(4,minmax(0,1fr)); }
-  .nx-masonry { columns:3; column-gap:16px; }
   .nx-subnav { -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent); mask-image:linear-gradient(90deg,#000 88%,transparent); }
   .nx-ladder { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; height:clamp(300px,34vw,420px); align-items:end; }
   .nx-ladder > a > div { height:var(--h); }
-  @media (max-width:900px) { .nx-masonry { columns:2; column-gap:10px; --mg:10px; } }
   @media (max-width:700px) {
     .nx-hero { min-height:0 !important; }
     .nx-ladder { grid-template-columns:1fr; height:auto; gap:8px; }
@@ -111,17 +109,17 @@
   @media all {
     /* teacher driven -> student driven: the arrow draws itself, the three dots arrive, the student circle opens */
     .sc-on .nx-shift[data-sc-act] > div { animation:none; }
-    .sc-on .nx-shift[data-sc-act] .nx-shift-line { stroke-dasharray:1; stroke-dashoffset:calc(1 - clamp(0, (var(--sc-p, 1) - 0.22) * 4, 1)); }
-    .sc-on .nx-shift[data-sc-act] .nx-shift-head { opacity:clamp(0, (var(--sc-p, 1) - 0.44) * 12, 1); }
-    .sc-on .nx-shift[data-sc-act] .nx-shift-dot { opacity:clamp(0, (var(--sc-p, 1) - 0.26 - var(--d) * 0.06) * 14, 1); }
-    .sc-on .nx-shift[data-sc-act] .nx-shift-a { opacity:calc(1 - clamp(0, (var(--sc-p, 1) - 0.42) * 3, 0.45)); }
-    .sc-on .nx-shift[data-sc-act] .nx-shift-b { clip-path:circle(calc(clamp(0, (var(--sc-p, 1) - 0.34) * 6, 1) * 71%) at 50% 50%); }
+    .sc-on .nx-shift[data-sc-act] .nx-shift-line { stroke-dasharray:1; stroke-dashoffset:calc(1 - clamp(0, (var(--sc-p, 1) - 0.1) * 5, 1)); }
+    .sc-on .nx-shift[data-sc-act] .nx-shift-head { opacity:clamp(0, (var(--sc-p, 1) - 0.27) * 14, 1); }
+    .sc-on .nx-shift[data-sc-act] .nx-shift-dot { opacity:clamp(0, (var(--sc-p, 1) - 0.14 - var(--d) * 0.045) * 16, 1); }
+    .sc-on .nx-shift[data-sc-act] .nx-shift-a { opacity:calc(1 - clamp(0, (var(--sc-p, 1) - 0.3) * 3, 0.45)); }
+    .sc-on .nx-shift[data-sc-act] .nx-shift-b { clip-path:circle(calc(clamp(0, (var(--sc-p, 1) - 0.2) * 8, 1) * 71%) at 50% 50%); }
     /* programme ladder: each bar rises in turn as the ladder crosses the screen */
     .sc-on .nx-ladder[data-sc-act] > a { animation:none; }
-    .sc-on .nx-ladder[data-sc-act] > a > div { clip-path:inset(calc((1 - clamp(0, (var(--sc-p, 1) - 0.12 - var(--k) * 0.05) * 5, 1)) * 100%) 0 0 0); }
+    .sc-on .nx-ladder[data-sc-act] > a > div { clip-path:inset(calc((1 - clamp(0, (var(--sc-p, 1) - 0.05 - var(--k) * 0.035) * 9, 1)) * 100%) 0 0 0); }
   }
   @media (max-width:700px) {
-    .sc-on .nx-ladder[data-sc-act] > a > div { clip-path:inset(0 calc((1 - clamp(0, (var(--sc-p, 1) - 0.12 - var(--k) * 0.05) * 5, 1)) * 100%) 0 0); }
+    .sc-on .nx-ladder[data-sc-act] > a > div { clip-path:inset(0 calc((1 - clamp(0, (var(--sc-p, 1) - 0.05 - var(--k) * 0.035) * 9, 1)) * 100%) 0 0); }
   }
 
   /* Comparison ("Why Big Picture"): a two-tone table in the normal page flow (no pinning, so it never holds the reader).
@@ -173,9 +171,9 @@
   /* long statements light up word by word as they move up the screen */
   .nx-rw { animation:readIn linear both; animation-timeline:view(); animation-range:cover 8% cover 42%; }
   @keyframes readIn { from { opacity:0.16; } to { opacity:1; } }
-  /* small labels spread into place */
+  /* small labels slide into place (never animate letter-spacing: it re-lays out the page on every scroll frame) */
   .nx-eb { display:inline-block; animation:track linear both; animation-timeline:view(); animation-range:entry 10% cover 28%; }
-  @keyframes track { from { opacity:0; letter-spacing:0.6em; } to { opacity:1; } }
+  @keyframes track { from { opacity:0; transform:translateX(-28px); } to { opacity:1; transform:none; } }
   /* hero photo pushes in as you leave; the no-photo heroes turn their big mark */
   .nx-hero-media { animation:heroZoom linear both; animation-timeline:--hero; animation-range:exit 0% exit 100%; }
   @keyframes heroZoom { to { transform:scale(1.16); } }
@@ -257,21 +255,77 @@
   .nx-panel > img { animation:bandDrift linear both; animation-timeline:--pn; animation-range:cover 0% cover 100%; }
   @keyframes glyph { from { transform:translateY(90px) rotate(-10deg); } to { transform:translateY(-90px) rotate(8deg); } }
 
-  /* ---------------- Photo rail: a pinned sideways walk through the campus (ScrollCraft pin + nx-scroll.js) */
-  .nx-rail-track { display:flex; gap:clamp(12px,1.6vw,20px); align-items:center; overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding-inline:clamp(20px,4vw,32px); padding:0 clamp(20px,4vw,32px) 12px; }
-  .nx-rail-track > * { flex:none; scroll-snap-align:start; }
-  .nx-rail-intro { width:min(440px,82vw); display:flex; flex-direction:column; gap:20px; padding-right:clamp(8px,3vw,40px); box-sizing:border-box; }
-  .nx-rail-ph { margin:0; height:clamp(260px,58vh,600px); overflow:clip; background:var(--color-gray-200); }
+  /* ---------------- Photo rail: a row you swipe or step through with the arrows. It never holds the page:
+     the photos glide in from the right while the section scrolls past. */
+  .nx-rail { view-timeline:--rail; }
+  .nx-rail-top { max-width:1320px; margin:0 auto; padding:0 clamp(20px,4vw,32px) clamp(24px,3vw,36px); display:flex; align-items:flex-end; justify-content:space-between; gap:24px 48px; }
+  .nx-rail-intro { max-width:760px; display:flex; flex-direction:column; gap:18px; }
+  .nx-rail-nav { display:flex; gap:10px; flex:none; }
+  .nx-rail-nav[hidden] { display:none; }
+  .nx-rail-nav button { width:52px; height:52px; border-radius:50%; border:1px solid var(--color-charcoal); background:#fff; color:var(--color-charcoal); font-size:18px; cursor:pointer; transition:background 0.2s ease, color 0.2s ease, opacity 0.2s ease; }
+  .nx-rail-nav button:hover { background:var(--color-charcoal); color:#fff; }
+  .nx-rail-nav button:disabled { opacity:0.3; cursor:default; background:#fff; color:var(--color-charcoal); }
+  .nx-rail-track { --edge:max(clamp(20px,4vw,32px), calc((100% - 1320px) / 2)); display:flex; gap:clamp(12px,1.6vw,20px); overflow-x:auto; scroll-snap-type:x proximity; scroll-padding-inline:var(--edge); padding:0 var(--edge) 14px; scrollbar-width:thin; scrollbar-color:var(--color-yellow) var(--color-gray-200); }
+  .nx-rail-ph { flex:none; scroll-snap-align:start; margin:0; height:clamp(260px,52vh,520px); overflow:clip; background:var(--color-gray-200); animation:railIn linear both; animation-timeline:--rail; animation-range:entry 0% cover 42%; }
+  @keyframes railIn { from { transform:translateX(calc(60px + var(--i) * 70px)); } to { transform:none; } }
   .nx-rail-ph img { display:block; height:100%; width:auto; }
-  .nx-rail-bar { display:none; }
-  .sc-on .nx-rail-live { padding:0 !important; }
-  .sc-on .nx-rail-live .nx-rail-stage { display:flex; flex-direction:column; justify-content:center; padding-top:var(--nx-top, 100px); box-sizing:border-box; }
-  .sc-on .nx-rail-live .nx-rail-track { overflow:visible; scroll-snap-type:none; padding:0 clamp(20px,4vw,32px);
-      transform:translate3d(calc(var(--rp, 0) * var(--travel, 0) * -1px), 0, 0); will-change:transform; }
-  .sc-on .nx-rail-live .nx-rail-ph img { transform:scale(calc(1.12 - var(--near, 0) * 0.12)); }
-  .sc-on .nx-rail-live .nx-rail-bar { display:block; position:absolute; left:clamp(20px,4vw,32px); right:clamp(20px,4vw,32px); bottom:clamp(20px,4vh,40px); height:3px; background:var(--color-gray-200); }
-  .sc-on .nx-rail-live .nx-rail-bar i { display:block; height:100%; background:var(--color-yellow); transform-origin:left; transform:scaleX(var(--rp, 0)); }
-  @media (max-width:700px) { .nx-rail-ph { height:clamp(200px,58vw,320px); } .nx-rail-intro { width:80vw; } }
+  @media (max-width:700px) { .nx-rail-ph { height:clamp(200px,58vw,320px); } .nx-rail-nav { display:none; } }
+  /* Gallery: rows of equal height that always fill the full width, whatever the photo shapes */
+  .nx-just { display:flex; flex-wrap:wrap; gap:clamp(8px,1vw,14px); }
+  .nx-just-row { display:flex; gap:clamp(8px,1vw,14px); width:100%; }
+  .nx-just-row > * { margin:0; flex:var(--r) 1 0; aspect-ratio:var(--r); overflow:clip; background:var(--color-gray-200); }
+  @media (max-width:700px) { .nx-just-row.nx-just-3 { flex-wrap:wrap; } .nx-just-row.nx-just-3 > :first-child { flex-basis:100%; } }
+  /* Photo viewer (nx-photos.js) */
+  .nx-can-open { cursor:zoom-in; }
+  .nx-can-open:focus-visible { outline:3px solid var(--color-yellow); outline-offset:3px; }
+  .nx-view { border:0; padding:0; margin:0; width:100vw; height:100dvh; max-width:none; max-height:none; background:rgba(20,22,24,0.96); color:#fff; }
+  .nx-view[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto; animation:fadeIn 0.25s ease both; }
+  .nx-view-bar { display:flex; justify-content:space-between; align-items:center; padding:14px clamp(14px,3vw,32px); font-size:13px; font-weight:800; letter-spacing:0.12em; }
+  .nx-view button { width:52px; height:52px; border-radius:50%; border:1px solid rgba(255,255,255,0.5); background:transparent; color:#fff; font-size:18px; cursor:pointer; }
+  .nx-view button:hover { background:var(--color-yellow); color:var(--color-charcoal); border-color:var(--color-yellow); }
+  .nx-view button:focus-visible { outline:3px solid var(--color-yellow); outline-offset:3px; }
+  .nx-view-pic { display:grid; place-items:center; min-height:0; padding:0 clamp(8px,3vw,32px); touch-action:pan-y pinch-zoom; }
+  .nx-view-pic img { max-width:100%; max-height:100%; min-height:0; object-fit:contain; animation:viewIn 0.35s cubic-bezier(0.2,0.7,0.3,1) both; }
+  @keyframes viewIn { from { opacity:0; transform:translateX(calc(var(--dir, 0) * 60px)); } to { opacity:1; transform:none; } }
+  .nx-view-foot { display:flex; align-items:center; justify-content:center; gap:20px; padding:14px clamp(14px,3vw,32px) 20px; text-align:center; font-size:15px; line-height:1.5; }
+  .nx-view-foot p { margin:0; flex:0 1 640px; }
+  /* Moving between pages: a short cross-fade, with the menu staying put (browsers without it just load the page) */
+  @view-transition { navigation:auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration:0.28s; }
+  body > header { view-transition-name:nx-header; }
+  /* On phones the words come before their video or photos */
+  @media (max-width:760px) { .nx-late { order:2; } }
+  /* number boxes: label beside the number on phones, so long words fit */
+  .nx-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+  .nx-stats > div { background:var(--color-charcoal); padding:clamp(18px,3vw,32px); display:flex; flex-direction:column; gap:8px; }
+  @media (max-width:640px) { .nx-stats { grid-template-columns:1fr; gap:8px; } .nx-stats > div { flex-direction:row; align-items:center; gap:18px; padding:16px 20px; } .nx-stats > div > :first-child { min-width:96px; } }
+  /* enquiry form: a campus photo fills the space beside it */
+  .nx-ask { display:flex; flex-direction:column; gap:20px; }
+  .nx-ask > .nx-ph { aspect-ratio:auto !important; flex:1 1 260px; min-height:240px; margin-top:12px; }
+  @media (max-width:760px) { .nx-ask > .nx-ph { display:none; } }
+  /* side-by-side campus table */
+  .nx-compare { width:100%; border-collapse:collapse; table-layout:fixed; background:#fff; }
+  .nx-compare th, .nx-compare td { padding:16px 18px; text-align:left; vertical-align:top; font-size:15px; line-height:1.55; }
+  .nx-compare tbody tr > * { border-top:1px solid var(--color-gray-200); }
+  .nx-compare tbody th { width:18%; font-size:11px; font-weight:800; letter-spacing:0.14em; text-transform:uppercase; color:var(--color-gray-700); padding-top:19px; }
+  .nx-compare thead th { color:#fff; font-family:var(--font-display); font-size:clamp(17px,1.6vw,22px); font-weight:800; text-transform:uppercase; }
+  .nx-compare tbody td { font-weight:600; color:var(--color-charcoal); }
+  .nx-compare tbody tr { animation:slideIn linear both; animation-timeline:view(); animation-range:entry 0% cover 16%; transition:background 0.2s ease; }
+  .nx-compare tbody tr:hover { background:rgba(255,190,20,0.12); }
+  @media (max-width:760px) {
+    .nx-compare, .nx-compare tbody, .nx-compare tr, .nx-compare td, .nx-compare tbody th { display:block; width:auto; }
+    .nx-compare thead { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+    .nx-compare tbody tr { padding:16px 18px; border-top:1px solid var(--color-gray-200); }
+    .nx-compare tbody tr > * { border:0; padding:4px 0; }
+    .nx-compare tbody th { font-size:12px; color:var(--color-charcoal); padding-bottom:6px; }
+    .nx-compare td { display:grid; grid-template-columns:104px minmax(0,1fr); gap:12px; }
+    .nx-compare td::before { content:attr(data-label); font-weight:800; color:var(--c); }
+  }
+  /* testimonials on campus pages: portrait beside the quote, so the band is half as tall */
+  .nx-quotes-slim .nx-qbody { display:grid; grid-template-columns:120px minmax(0,1fr); gap:clamp(20px,4vw,56px); align-items:center; width:100%; text-align:left; }
+  .nx-quotes-slim figure { align-items:flex-start !important; }
+  .nx-quotes-slim blockquote { font-size:clamp(18px,1.8vw,25px) !important; }
+  @media (max-width:700px) { .nx-quotes-slim .nx-qbody { grid-template-columns:1fr; justify-items:center; text-align:center; } .nx-quotes-slim figure { align-items:center !important; } }
   @keyframes riseIn { from { opacity:0; transform:translateY(34px); } to { opacity:1; transform:none; } }
   @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
   @keyframes wipeUp { from { clip-path:inset(100% 0 0 0); transform:translateY(22px); } to { clip-path:inset(0 0 0 0); transform:none; } }
@@ -289,7 +343,8 @@
     @keyframes glyph { from { opacity:1; } to { opacity:1; } }
     @keyframes heroOut { to { opacity:0.15; } }
     .nx-play::before { animation:none; opacity:0; }
-    .sc-on .nx-rail-live .nx-rail-ph img { transform:none; }
+    @keyframes railIn { from { opacity:0.2; } to { opacity:1; } }
+    @keyframes viewIn { from { opacity:0; } to { opacity:1; } }
 
     @keyframes heroZoom { to { opacity:1; } }
     @keyframes heroGlyph { to { opacity:1; } }
@@ -339,7 +394,7 @@
   <div style="display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;animation:riseIn 0.9s 0.7s ease both"><a href="#register" class="nx-btn h1" style="display:inline-flex;align-items:center;justify-content:space-between;gap:14px;font-size:13px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:8px 8px 8px 24px;min-height:48px;box-sizing:border-box;border-radius:var(--radius-pill,999px);text-decoration:none;transition:background 0.2s ease,color 0.2s ease;text-align:left;line-height:1.25;background:var(--color-yellow);color:var(--color-charcoal);--cap:var(--color-charcoal);--cap-ink:var(--color-yellow)"><span>Schedule 1-on-1</span><span class="nx-btn-cap" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"/></svg></span></a><a href="../../mulund/" class="nx-btn h1" style="display:inline-flex;align-items:center;justify-content:space-between;gap:14px;font-size:13px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:8px 8px 8px 24px;min-height:48px;box-sizing:border-box;border-radius:var(--radius-pill,999px);text-decoration:none;transition:background 0.2s ease,color 0.2s ease;text-align:left;line-height:1.25;background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,0.6);--cap:var(--color-yellow);--cap-ink:var(--color-charcoal)"><span>Visit school</span><span class="nx-btn-cap" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"/></svg></span></a></div>
 </div>
 </section>
-<nav aria-label="In this section" style="position:sticky;top:76px;z-index:30;background:rgba(255,255,255,0.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--color-gray-200)"><div class="nx-subnav" style="max-width:1320px;margin:0 auto;padding:0 clamp(20px,4vw,32px);display:flex;overflow-x:auto;scrollbar-width:none"><a class="h2" href="../../mulund/" style="flex:none;padding:18px 2px;margin-right:clamp(18px,3vw,36px);font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;color:var(--color-gray-700);box-shadow:none">Mulund</a><a class="h2" href="../../mulund/programs/" style="flex:none;padding:18px 2px;margin-right:clamp(18px,3vw,36px);font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;color:var(--color-gray-700);box-shadow:none">Programs</a><a class="h2" href="../../mulund/curriculum/" style="flex:none;padding:18px 2px;margin-right:clamp(18px,3vw,36px);font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;color:var(--color-gray-700);box-shadow:none">IB curriculum</a><a class="h2" href="../../mulund/next-steps-montessori-preschool-mulund/" style="flex:none;padding:18px 2px;margin-right:clamp(18px,3vw,36px);font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;color:var(--color-gray-700);box-shadow:none">NEXT Steps</a><a class="h2" href="../../mulund/free-to-learn/" style="flex:none;padding:18px 2px;margin-right:clamp(18px,3vw,36px);font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;color:var(--color-gray-700);box-shadow:none">Free to Learn</a><a class="h2" href="../../mulund/plus/" style="flex:none;padding:18px 2px;margin-right:clamp(18px,3vw,36px);font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;color:var(--color-gray-700);box-shadow:none">NEXT Plus</a><a class="h2" href="../../mulund/hub/" style="flex:none;padding:18px 2px;margin-right:clamp(18px,3vw,36px);font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;color:var(--color-gray-700);box-shadow:none">NEXT Hub</a><a class="h2" href="../../mulund/design/" style="flex:none;padding:18px 2px;margin-right:clamp(18px,3vw,36px);font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;color:var(--color-gray-700);box-shadow:none">School design</a><a class="h2" href="../../mulund/admissions/" style="flex:none;padding:18px 2px;margin-right:clamp(18px,3vw,36px);font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;color:var(--color-charcoal);box-shadow:inset 0 -3px 0 var(--color-yellow)" aria-current="page">Admissions &amp; fees</a></div></nav>
+<nav aria-label="In this section" style="position:sticky;top:76px;z-index:30;background:rgba(255,255,255,0.97);border-bottom:1px solid var(--color-gray-200)"><div class="nx-subnav" style="max-width:1320px;margin:0 auto;padding:0 clamp(20px,4vw,32px);display:flex;overflow-x:auto;scrollbar-width:none"><a class="h2" href="../../mulund/" style="flex:none;padding:18px 2px;margin-right:clamp(18px,3vw,36px);font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;color:var(--color-gray-700);box-shadow:none">Mulund</a><a class="h2" href="../../mulund/programs/" style="flex:none;padding:18px 2px;margin-right:clamp(18px,3vw,36px);font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;color:var(--color-gray-700);box-shadow:none">Programs</a><a class="h2" href="../../mulund/curriculum/" style="flex:none;padding:18px 2px;margin-right:clamp(18px,3vw,36px);font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;color:var(--color-gray-700);box-shadow:none">IB curriculum</a><a class="h2" href="../../mulund/next-steps-montessori-preschool-mulund/" style="flex:none;padding:18px 2px;margin-right:clamp(18px,3vw,36px);font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;color:var(--color-gray-700);box-shadow:none">NEXT Steps</a><a class="h2" href="../../mulund/free-to-learn/" style="flex:none;padding:18px 2px;margin-right:clamp(18px,3vw,36px);font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;color:var(--color-gray-700);box-shadow:none">Free to Learn</a><a class="h2" href="../../mulund/plus/" style="flex:none;padding:18px 2px;margin-right:clamp(18px,3vw,36px);font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;color:var(--color-gray-700);box-shadow:none">NEXT Plus</a><a class="h2" href="../../mulund/hub/" style="flex:none;padding:18px 2px;margin-right:clamp(18px,3vw,36px);font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;color:var(--color-gray-700);box-shadow:none">NEXT Hub</a><a class="h2" href="../../mulund/design/" style="flex:none;padding:18px 2px;margin-right:clamp(18px,3vw,36px);font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;color:var(--color-gray-700);box-shadow:none">School design</a><a class="h2" href="../../mulund/admissions/" style="flex:none;padding:18px 2px;margin-right:clamp(18px,3vw,36px);font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;color:var(--color-charcoal);box-shadow:inset 0 -3px 0 var(--color-yellow)" aria-current="page">Admissions &amp; fees</a></div></nav>
 <section data-screen-label="Admissions" style="position:relative;background:#fff;padding:clamp(44px,5.5vw,80px) clamp(20px,4vw,32px);scroll-margin-top:76px;">
 <div style="position:relative;max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(28px,3.6vw,44px)">
 <div style="display:flex;flex-direction:column;gap:24px;"><p style="margin:0;font-size:clamp(19px,1.7vw,23px);line-height:1.7;color:var(--color-charcoal);text-wrap:pretty;line-height:1.6;font-weight:500;"><span class="nx-rw">We</span> <span class="nx-rw">are</span> <span class="nx-rw">open</span> <span class="nx-rw">for</span> <span class="nx-rw">admissions</span> <span class="nx-rw">for</span> <span class="nx-rw">the</span> <span class="nx-rw">academic</span> <span class="nx-rw">year</span> <span class="nx-rw">2027-28.</span></p><p style="margin:0;font-size:17px;line-height:1.7;color:var(--color-gray-700);text-wrap:pretty;">Limited seats available. Admissions are taken on first come first serve basis.</p><div style="margin-top:12px"><h2 style="margin:0;font-size:20px;line-height:1.15;font-weight:800;text-transform:uppercase;color:var(--color-charcoal);">Admissions process</h2></div><div class="nx-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:clamp(28px,3vw,40px) clamp(24px,3vw,36px);"><div class="nx-step" style="--c:var(--color-yellow);display:flex;flex-direction:column;gap:14px;padding-top:22px;border-top:3px solid var(--color-yellow);animation:riseIn linear both;animation-timeline:view();animation-range:entry 0% cover 24%">
@@ -363,12 +418,12 @@
 </section>
 <section data-screen-label="Campus photos" style="position:relative;background:#fff;padding:0 clamp(20px,4vw,32px) clamp(44px,5.5vw,80px);scroll-margin-top:76px;">
 <div style="position:relative;max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(28px,3.6vw,44px)">
-<div class="nx-trio"><div class="nx-ph" style="position:relative;aspect-ratio:4/3;overflow:clip;background:var(--color-gray-200);"><picture style="display:contents"><source type="image/webp" srcSet="../../assets/web/r/makers-room-480.webp 480w, ../../assets/web/r/makers-room-800.webp 800w, ../../assets/web/r/makers-room-1200.webp 1200w, ../../assets/web/r/makers-room-1800.webp 1800w" sizes="(max-width: 760px) 100vw, 60vw"><img src="../../assets/web/r/makers-room-1200.jpg" srcSet="../../assets/web/r/makers-room-480.jpg 480w, ../../assets/web/r/makers-room-800.jpg 800w, ../../assets/web/r/makers-room-1200.jpg 1200w, ../../assets/web/r/makers-room-1800.jpg 1800w" sizes="(max-width: 760px) 100vw, 60vw" decoding="async" alt="Students working together in the makers room" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center"></picture></div><div class="nx-ph" style="position:relative;aspect-ratio:4/3;overflow:clip;background:var(--color-gray-200);"><picture style="display:contents"><source type="image/webp" srcSet="../../assets/web/r/nursery-480.webp 480w, ../../assets/web/r/nursery-800.webp 800w, ../../assets/web/r/nursery-1200.webp 1200w, ../../assets/web/r/nursery-1800.webp 1800w" sizes="(max-width: 760px) 100vw, 60vw"><img src="../../assets/web/r/nursery-1200.jpg" srcSet="../../assets/web/r/nursery-480.jpg 480w, ../../assets/web/r/nursery-800.jpg 800w, ../../assets/web/r/nursery-1200.jpg 1200w, ../../assets/web/r/nursery-1800.jpg 1800w" sizes="(max-width: 760px) 100vw, 60vw" decoding="async" alt="A nursery classroom in Mulund" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center"></picture></div><div class="nx-ph" style="position:relative;aspect-ratio:4/3;overflow:clip;background:var(--color-gray-200);"><picture style="display:contents"><source type="image/webp" srcSet="../../assets/web/r/library-480.webp 480w, ../../assets/web/r/library-800.webp 800w, ../../assets/web/r/library-1200.webp 1200w, ../../assets/web/r/library-1800.webp 1800w" sizes="(max-width: 760px) 100vw, 60vw"><img src="../../assets/web/r/library-1200.jpg" srcSet="../../assets/web/r/library-480.jpg 480w, ../../assets/web/r/library-800.jpg 800w, ../../assets/web/r/library-1200.jpg 1200w, ../../assets/web/r/library-1800.jpg 1800w" sizes="(max-width: 760px) 100vw, 60vw" decoding="async" alt="The library in Mulund" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center"></picture></div></div>
+<div class="nx-trio" data-nx-view><div class="nx-ph" style="position:relative;aspect-ratio:4/3;overflow:clip;background:var(--color-gray-200);"><picture style="display:contents"><source type="image/webp" srcSet="../../assets/web/r/makers-room-480.webp 480w, ../../assets/web/r/makers-room-800.webp 800w, ../../assets/web/r/makers-room-1200.webp 1200w, ../../assets/web/r/makers-room-1800.webp 1800w" sizes="(max-width: 760px) 100vw, 60vw"><img src="../../assets/web/r/makers-room-1200.jpg" srcSet="../../assets/web/r/makers-room-480.jpg 480w, ../../assets/web/r/makers-room-800.jpg 800w, ../../assets/web/r/makers-room-1200.jpg 1200w, ../../assets/web/r/makers-room-1800.jpg 1800w" sizes="(max-width: 760px) 100vw, 60vw" decoding="async" alt="Students working together in the makers room" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center"></picture></div><div class="nx-ph" style="position:relative;aspect-ratio:4/3;overflow:clip;background:var(--color-gray-200);"><picture style="display:contents"><source type="image/webp" srcSet="../../assets/web/r/nursery-480.webp 480w, ../../assets/web/r/nursery-800.webp 800w, ../../assets/web/r/nursery-1200.webp 1200w, ../../assets/web/r/nursery-1800.webp 1800w" sizes="(max-width: 760px) 100vw, 60vw"><img src="../../assets/web/r/nursery-1200.jpg" srcSet="../../assets/web/r/nursery-480.jpg 480w, ../../assets/web/r/nursery-800.jpg 800w, ../../assets/web/r/nursery-1200.jpg 1200w, ../../assets/web/r/nursery-1800.jpg 1800w" sizes="(max-width: 760px) 100vw, 60vw" decoding="async" alt="A nursery classroom in Mulund" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center"></picture></div><div class="nx-ph" style="position:relative;aspect-ratio:4/3;overflow:clip;background:var(--color-gray-200);"><picture style="display:contents"><source type="image/webp" srcSet="../../assets/web/r/library-480.webp 480w, ../../assets/web/r/library-800.webp 800w, ../../assets/web/r/library-1200.webp 1200w, ../../assets/web/r/library-1800.webp 1800w" sizes="(max-width: 760px) 100vw, 60vw"><img src="../../assets/web/r/library-1200.jpg" srcSet="../../assets/web/r/library-480.jpg 480w, ../../assets/web/r/library-800.jpg 800w, ../../assets/web/r/library-1200.jpg 1200w, ../../assets/web/r/library-1800.jpg 1800w" sizes="(max-width: 760px) 100vw, 60vw" decoding="async" alt="The library in Mulund" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center"></picture></div></div>
 </div>
 </section>
 <section id="register" data-screen-label="Register" style="position:relative;background:var(--color-gray-50);padding:clamp(44px,5.5vw,80px) clamp(20px,4vw,32px);scroll-margin-top:76px;">
 <div style="position:relative;max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(28px,3.6vw,44px)">
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(36px,6vw,88px);align-items:center"><div style="display:flex;flex-direction:column;gap:20px;animation:riseIn linear both;animation-timeline:view();animation-range:entry 0% cover 24%"><span class="nx-eb" style="font-size:12px;font-weight:800;letter-spacing:0.18em;text-transform:uppercase;line-height:1.4;color:var(--color-cyan-ink);">Enquire now</span><h2 style="margin:0;font-size:clamp(30px,3.6vw,52px);line-height:1.05;overflow-wrap:break-word;font-weight:800;text-transform:uppercase;letter-spacing:-0.01em;color:var(--color-charcoal);text-wrap:balance;"><span class="nx-wd"><span style="--i:0">Register</span></span> <span class="nx-wd"><span style="--i:1">for</span></span> <span class="nx-wd"><span style="--i:2">a</span></span> <span class="nx-wd"><span style="--i:3">1:1</span></span> <span class="nx-wd"><span style="--i:4">session</span></span> <span class="nx-wd"><span style="--i:5">with</span></span> <span class="nx-wd"><span style="--i:6">us</span></span></h2><p style="margin:0;font-size:18px;line-height:1.7;color:var(--color-gray-700);text-wrap:pretty;">Meet our passionate team and learn more about how we can personalise your child’s education, making it more engaging and relevant.</p></div><form class="nx-form" data-endpoint="" data-on-submit="noSubmit" style="background:#fff;padding:clamp(26px,3.4vw,44px);display:flex;flex-direction:column;gap:26px;box-shadow:0 30px 70px rgba(45,50,54,0.14)">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(36px,6vw,88px);align-items:stretch"><div class="nx-ask"><div style="display:flex;flex-direction:column;gap:20px;animation:riseIn linear both;animation-timeline:view();animation-range:entry 0% cover 24%"><span class="nx-eb" style="font-size:12px;font-weight:800;letter-spacing:0.18em;text-transform:uppercase;line-height:1.4;color:var(--color-cyan-ink);">Enquire now</span><h2 style="margin:0;font-size:clamp(30px,3.6vw,52px);line-height:1.05;overflow-wrap:break-word;font-weight:800;text-transform:uppercase;letter-spacing:-0.01em;color:var(--color-charcoal);text-wrap:balance;"><span class="nx-wd"><span style="--i:0">Register</span></span> <span class="nx-wd"><span style="--i:1">for</span></span> <span class="nx-wd"><span style="--i:2">a</span></span> <span class="nx-wd"><span style="--i:3">1:1</span></span> <span class="nx-wd"><span style="--i:4">session</span></span> <span class="nx-wd"><span style="--i:5">with</span></span> <span class="nx-wd"><span style="--i:6">us</span></span></h2><p style="margin:0;font-size:18px;line-height:1.7;color:var(--color-gray-700);text-wrap:pretty;">Meet our passionate team and learn more about how we can personalise your child’s education, making it more engaging and relevant.</p></div><div class="nx-ph" style="position:relative;aspect-ratio:4/3;overflow:clip;background:var(--color-gray-200);"><picture style="display:contents"><source type="image/webp" srcSet="../../assets/web/r/lobby-480.webp 480w, ../../assets/web/r/lobby-800.webp 800w, ../../assets/web/r/lobby-1200.webp 1200w, ../../assets/web/r/lobby-1800.webp 1800w" sizes="(max-width: 760px) 100vw, 60vw"><img src="../../assets/web/r/lobby-1200.jpg" srcSet="../../assets/web/r/lobby-480.jpg 480w, ../../assets/web/r/lobby-800.jpg 800w, ../../assets/web/r/lobby-1200.jpg 1200w, ../../assets/web/r/lobby-1800.jpg 1800w" sizes="(max-width: 760px) 100vw, 60vw" decoding="async" alt="The lobby at NEXT School, Mulund" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center"></picture></div></div><form class="nx-form" data-endpoint="" data-on-submit="noSubmit" style="background:#fff;padding:clamp(26px,3.4vw,44px);display:flex;flex-direction:column;gap:26px;box-shadow:0 30px 70px rgba(45,50,54,0.14)">
   <span style="font-size:12px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:var(--color-charcoal)">Enquire now</span>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:22px">
     <label style="display:flex;flex-direction:column;gap:7px"><span style="font-size:12px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:var(--color-gray-700)">Name *</span><input type="text" name="name" required placeholder="Full name" autoComplete="name" style="border:none;border-bottom:1px solid var(--color-charcoal);border-radius:0;padding:12px 0;font-family:var(--font-sans);font-size:16px;background:transparent;outline:none;color:var(--color-charcoal);width:100%;box-sizing:border-box"></label>
@@ -474,7 +529,7 @@
     const q = this.quotes[s.quote] || {};
     const v = {
       navBg: s.mobile ? 'transparent' : (s.scrolled ? 'rgba(255,255,255,0.96)' : 'rgba(24,28,32,0.28)'),
-      navBlur: s.scrolled && !s.mobile ? 'blur(14px)' : 'none',
+      navBlur: 'none',   // no blur: behind a 96% white bar it is invisible, and it costs work on every scroll frame
       navBorder: s.scrolled && !s.mobile ? 'var(--color-gray-200)' : 'rgba(255,255,255,0.14)',
       navInk: dark ? '#fff' : 'var(--color-charcoal)',
       navLine: dark ? 'rgba(255,255,255,0.5)' : 'rgba(45,50,54,0.4)',
@@ -535,6 +590,7 @@
   if(C.componentDidMount) C.componentDidMount();
 })();
 </script>
+<script src="../../assets/web/nx-photos.js" defer></script>
 <script src="../../assets/web/nx-forms.js" defer></script>
 <a class="nx-badge" href="https://www.nextschool.org" target="_blank" rel="noopener" style="position:fixed;left:16px;bottom:16px;z-index:90;display:flex;align-items:center;gap:8px;background:rgba(24,28,32,0.92);color:#fff;font-family:var(--font-sans);font-size:12px;font-weight:700;letter-spacing:0.02em;padding:10px 14px;border-radius:999px;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,0.25)"><span style="width:8px;height:8px;border-radius:50%;background:var(--color-yellow)"></span><span class="nx-badge-l">Design preview: not the official NEXT School website</span><span class="nx-badge-s">Preview · not the official site</span></a>
 <style>.nx-badge-s{display:none}@media (max-width:700px){.nx-badge-l{display:none}.nx-badge-s{display:inline}a.nx-badge{left:10px!important;bottom:10px!important;padding:7px 11px!important;font-size:11px!important;opacity:0.92}}</style>
