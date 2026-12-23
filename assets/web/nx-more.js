@@ -20,7 +20,7 @@
       var age = val('find-age'), area = val('find-area');
       var fits = tiles.filter(function (t) { return !age || t.dataset.ages.split(' ').indexOf(age) > -1; });
       var near = fits.filter(function (t) { return !area || area === 'any' || t.dataset.area === area; });
-      var show = near.length ? near : fits; if (!age && !area && box.hasAttribute('data-quiet')) show = [];   // Admissions lists the schools right below already
+      var show = near.length ? near : fits; if (!age && !area) show = [];   // the schools themselves are already on the page
       tiles.forEach(function (t) { t.hidden = show.indexOf(t) < 0; }); box.querySelector('.nx-found').hidden = !show.length;
       out.textContent = !age && !area ? first
         : near.length ? (near.length === 1 ? 'This one fits.' : 'These ' + near.length + ' fit.') + ' Tap to see more.'
