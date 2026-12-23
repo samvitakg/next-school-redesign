@@ -124,50 +124,47 @@
     .sc-on .nx-ladder[data-sc-act] > a > div { clip-path:inset(0 calc((1 - clamp(0, (var(--sc-p, 1) - 0.12 - var(--k) * 0.05) * 5, 1)) * 100%) 0 0); }
   }
 
-  /* Split stage ("Why Big Picture"): the comparison table as a pinned two-sided argument.
-     Plain table first; .nx-split-live (set by nx-scroll.js unless reduced motion) turns on the scroll version. */
+  /* Comparison ("Why Big Picture"): a two-tone table in the normal page flow (no pinning, so it never holds the reader).
+     As each row crosses the screen the regular-school line is struck through and its Big Picture answer slides in. */
+  .nx-split { background:linear-gradient(90deg, var(--color-gray-50) 50%, var(--color-charcoal) 50%); padding:clamp(28px,4vw,56px) 0 clamp(36px,5vw,72px); overflow:clip; }
   .nx-split-rows { display:grid; grid-template-columns:1fr 1fr; }
   .nx-split-row { display:contents; }
-  .nx-split-row > span { padding:18px 22px; font-size:16px; line-height:1.55; border-top:1px solid var(--color-gray-200); }
+  .nx-split-row > span { padding:clamp(11px,1.15vw,17px) clamp(14px,4vw,56px) clamp(11px,1.15vw,17px) 0; font-family:var(--font-display); font-weight:800; font-size:clamp(17px,1.75vw,24px); line-height:1.3; text-wrap:balance; }
+  .nx-split-row > span + span { padding-left:clamp(14px,4vw,56px); padding-right:0; }
   .nx-split-a { color:var(--color-gray-700); }
-  .nx-split-b { color:var(--color-charcoal); font-weight:700; background:rgba(141,198,63,0.12); }
-  .nx-split-hdr > span { padding:16px 22px; font-size:12px; font-weight:800; letter-spacing:0.14em; text-transform:uppercase; background:var(--color-gray-50); color:var(--color-gray-700); }
-  .nx-split-hdr > span + span { background:var(--color-charcoal); color:var(--color-yellow); }
-  .nx-split-end { display:flex; flex-direction:column; gap:22px; align-items:flex-start; padding-top:40px; max-width:620px; }
-  .nx-split-end p { margin:0; font-size:18px; line-height:1.6; color:var(--color-gray-700); }
-  .nx-split-labels, .nx-split-meter { display:none; }
-  .nx-split:not(.nx-split-live) { padding-bottom:clamp(48px,6.5vw,96px); }
-  @media (max-width:700px) {
-    .nx-split-row > span { padding:12px 14px; font-size:15px; }
-    .nx-split-hdr > span { padding:12px 14px; font-size:11px; }
-  }
-  .nx-split-live { background:var(--color-charcoal); }
-  .nx-split-live .sc-stage { --split:50%; background:linear-gradient(90deg, var(--color-gray-50) var(--split), var(--color-charcoal) var(--split)); }
-  .nx-split-live .nx-split-inner { position:absolute; inset:0; box-sizing:border-box; }
-  .nx-split-live .nx-split-labels { display:grid; grid-template-columns:1fr 1fr; position:absolute; left:clamp(20px,4vw,32px); right:clamp(20px,4vw,32px); top:var(--nx-top, 140px); z-index:2; pointer-events:none; }
-  .nx-split-live .nx-split-labels > span { padding:0 clamp(16px,4vw,56px); font-size:12px; font-weight:800; letter-spacing:0.16em; text-transform:uppercase; color:var(--color-gray-700); }
-  .nx-split-live .nx-split-labels > span + span { color:var(--color-yellow); }
-  .nx-split-live .nx-split-meter { display:block; position:absolute; left:calc(50% - 1px); top:var(--nx-top, 140px); bottom:28px; width:3px; background:rgba(255,255,255,0.14); z-index:2; }
-  .nx-split-live .nx-split-meter > i { position:absolute; inset:0; background:var(--color-yellow); transform-origin:50% 0; transform:scaleY(var(--prog, 0)); }
-  .nx-split-live .nx-split-window { position:absolute; left:clamp(20px,4vw,32px); right:clamp(20px,4vw,32px); top:calc(var(--nx-top, 140px) + 36px); bottom:0; overflow:hidden;
-    -webkit-mask-image:linear-gradient(180deg, transparent 0, #000 14%, #000 82%, transparent 100%); mask-image:linear-gradient(180deg, transparent 0, #000 14%, #000 82%, transparent 100%); }
-  .nx-split-live .nx-split-rows { will-change:transform; transform:translate3d(0, var(--ty, 0px), 0); }
-  .nx-split-live .nx-split-hdr { display:none; }
-  .nx-split-live .nx-split-row > span { border:0; background:none; padding:clamp(14px,2.4vh,26px) clamp(16px,4vw,56px); font-family:var(--font-display); font-weight:800;
-    font-size:clamp(17px,2vw,28px); line-height:1.25; text-wrap:balance; transition:opacity 0.18s linear; }
-  .nx-split-live .nx-split-a { color:var(--color-charcoal); }
-  .nx-split-live .nx-split-a > span { background:linear-gradient(var(--color-red-deep), var(--color-red-deep)) no-repeat 0 58% / var(--s, 0%) 3px; }
-  .nx-split-live .nx-split-b { color:#fff; }
-  .nx-split-live .nx-split-end { position:absolute; left:clamp(16px,6vw,96px); right:clamp(16px,6vw,96px); bottom:clamp(40px,12vh,120px); max-width:720px; padding:0; z-index:3;
-    opacity:var(--end, 0); visibility:var(--endvis, hidden); }
-  .nx-split-live .nx-split-end h2 { color:#fff !important; }
-  .nx-split-live .nx-split-end p { color:rgba(255,255,255,0.86) !important; }
-  @media (max-width:700px) {
-    .nx-split-live .nx-split-row > span { font-size:15px; line-height:1.35; padding:12px 14px; font-family:var(--font-sans); }
-    .nx-split-live .nx-split-labels > span { padding:0 14px; font-size:11px; }
-    .nx-split-live .nx-split-window { top:calc(var(--nx-top, 140px) + 52px); }
-  }
+  .nx-split-a > span { background:linear-gradient(var(--color-red-deep), var(--color-red-deep)) no-repeat 0 58% / 100% 2px; animation:strike linear both; animation-timeline:view(); animation-range:cover 34% cover 50%; }
+  @keyframes strike { from { background-size:0% 2px; } to { background-size:100% 2px; } }
+  .nx-split-b { color:#fff; }
+  .nx-split-b > span { display:block; animation:answerIn linear both; animation-timeline:view(); animation-range:entry 20% cover 34%; }
+  @keyframes answerIn { from { opacity:0; transform:translateX(56px); } to { opacity:1; transform:none; } }
+  .nx-split-hdr > span { font-family:var(--font-sans); font-size:12px; letter-spacing:0.16em; text-transform:uppercase; color:var(--color-gray-700); }
+  .nx-split-hdr > span + span { color:var(--color-yellow); }
+  @media (max-width:700px) { .nx-split-row > span { font-size:15px; line-height:1.4; font-family:var(--font-sans); } .nx-split-hdr > span { font-size:11px; } }
 
+  /* speed: sections further down are not laid out or painted until the reader gets near them (halves the busy time on slow phones).
+     The hero, the first sections and the pinned ScrollCraft sections are left out. */
+  main section:not([data-sc-act]):not(.nx-hero):nth-of-type(n+4) { content-visibility:auto; contain-intrinsic-size:auto 700px; }
+  /* footer: logo, three link lists and contact in one row; tidy fallbacks on tablets and phones */
+  .nx-foot { display:grid; grid-template-columns:1fr 1.1fr 1.1fr 0.8fr 1.4fr; gap:clamp(24px,3vw,48px); }
+  @media (max-width:1000px) { .nx-foot { grid-template-columns:repeat(3,minmax(0,1fr)); } .nx-foot > a:first-child, .nx-foot > :last-child { grid-column:1 / -1; } }
+  @media (max-width:560px) { .nx-foot { grid-template-columns:repeat(2,minmax(0,1fr)); } .nx-foot > :nth-child(4) { grid-column:1 / -1; } }
+  /* tile rows with a fixed count, so nothing is left alone on its own line */
+  .nx-three { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(12px,1.6vw,20px); }
+  @media (max-width:700px) { .nx-three { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  .nx-trio { display:grid; grid-template-columns:1.35fr 1fr 1fr; gap:clamp(8px,1.2vw,16px); }
+  .nx-trio > * { height:clamp(220px,30vw,420px); aspect-ratio:auto !important; }
+  @media (max-width:700px) { .nx-trio { grid-template-columns:1fr 1fr; } .nx-trio > :first-child { grid-column:1 / -1; } .nx-trio > * { height:44vw; } }
+  .nx-join { grid-column:span 2; }
+  @media (max-width:760px) { .nx-join { grid-column:auto; } }
+  /* contact rows: label above the value on phones, so long email addresses stay on one line */
+  @media (max-width:700px) { .nx-cl { grid-template-columns:1fr !important; gap:4px !important; } }
+  .nx-card > .nx-ph img { transition:scale 0.7s cubic-bezier(0.2,0.7,0.3,1); }
+  .nx-card:hover > .nx-ph img { scale:1.06; }
+  .nx-card { transition:translate 0.35s cubic-bezier(0.2,0.7,0.3,1), box-shadow 0.35s ease; }
+  .nx-card:hover { translate:0 -6px; }
+  /* fee tables: rows arrive one after another and light up under the pointer */
+  .nx-fees tbody tr { animation:slideIn linear both; animation-timeline:view(); animation-range:entry 0% cover 16%; transition:background 0.2s ease; }
+  .nx-fees tbody tr:hover { background:rgba(255,190,20,0.16); }
 
   /* ---------------- Motion pass 2 */
   /* colour sections open out from a rounded card to the full width */
@@ -300,6 +297,8 @@
     @keyframes numUp { from { opacity:0; } to { opacity:1; } }
     @keyframes pop { from { opacity:0; } to { opacity:1; } }
     @keyframes slideIn { from { opacity:0; } to { opacity:1; } }
+    @keyframes answerIn { from { opacity:0; } to { opacity:1; } }
+    .nx-card:hover { translate:none; } .nx-card:hover > .nx-ph img { scale:none; }
     @keyframes formIn { from { opacity:0; } to { opacity:1; } }
     @keyframes iris { from { clip-path:circle(0% at 50% 50%); } to { clip-path:circle(75% at 50% 50%); } }
     @keyframes qDrift { to { opacity:1; } }
@@ -424,15 +423,15 @@
 </main>
 <footer data-screen-label="Footer" style="background:var(--color-charcoal);padding:72px clamp(20px,4vw,32px) 32px">
   <div style="max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:48px">
-    <div class="nx-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:clamp(32px,4vw,48px)">
+    <div class="nx-grid nx-foot">
       <a href="../" aria-label="NEXT School home" style="align-self:flex-start;color:#fff"><svg viewBox="4 106 792 193" width="139.5" height="34" role="img" aria-label="NEXT" style="display:block;color:currentColor;"><g fill="currentColor"><path d="M4 298V205a96.5 96.5 0 0 1 193 0v93h-44v-93a52.5 52.5 0 0 0-105 0v93z"></path><path d="M225 114h155v41H225zM225 185h155v41H225zM225 258h155v41H225z"></path><path d="M677 108h46v73h73v45h-73v73h-46v-73h-73v-45h73z"></path></g><path d="M424.5 122L586.5 284M586.5 122L424.5 284" stroke="currentColor" stroke-width="44" fill="none"></path></svg></a>
       <div style="display:flex;flex-direction:column;gap:0"><span style="font-size:11px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:var(--color-yellow);padding-bottom:6px">Big Picture Learning</span><a class="h0" href="../big-picture/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">What is Big Picture?</a><a class="h0" href="../how-big-picture/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">How Big Picture works</a><a class="h0" href="../why-big-picture/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">Why Big Picture?</a><a class="h0" href="../big-picture-benefits/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">Benefits of Big Picture</a></div>
       <div style="display:flex;flex-direction:column;gap:0"><span style="font-size:11px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:var(--color-yellow);padding-bottom:6px">Schools</span><a class="h0" href="../mulund/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">Mulund, Mumbai</a><a class="h0" href="../mulund/programs/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">Programs at Mulund</a><a class="h0" href="../mulund/hub/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">NEXT Hub</a><a class="h0" href="../lower-parel/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">Lower Parel, Mumbai</a><a class="h0" href="../south-goa/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">South Goa</a><a class="h0" href="../admissions/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">Admissions &amp; fees</a></div>
       <div style="display:flex;flex-direction:column;gap:0"><span style="font-size:11px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:var(--color-yellow);padding-bottom:6px">NEXT School</span><a class="h0" href="../about-us/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">About Us</a><a class="h0" href="../careers/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">Careers</a><a class="h0" href="../contact/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">Contact</a></div>
       <div style="display:flex;flex-direction:column;gap:12px">
-        <span style="font-size:10px;font-weight:800;letter-spacing:0.18em;text-transform:uppercase;color:var(--color-yellow)">Get in touch</span>
-        <span style="font-size:14px;line-height:1.7;color:#fff">contact@nextschool.org<br>admissions@nextschool.org</span>
-        <span style="font-size:14px;line-height:1.7;color:#fff">+91 85911 03781<br><span style="color:rgba(255,255,255,0.6)">9.00 AM to 5.00 PM</span></span>
+        <span style="font-size:11px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:var(--color-yellow)">Get in touch</span>
+        <span style="font-size:14px;line-height:1.7;color:#fff"><a href="mailto:contact@nextschool.org" style="display:inline-block;padding:3px 0;color:#fff;text-decoration:underline;text-decoration-color:var(--color-yellow);text-underline-offset:3px">contact@nextschool.org</a><br><a href="mailto:admissions@nextschool.org" style="display:inline-block;padding:3px 0;color:#fff;text-decoration:underline;text-decoration-color:var(--color-yellow);text-underline-offset:3px">admissions@nextschool.org</a></span>
+        <span style="font-size:14px;line-height:1.7;color:#fff"><a href="tel:+918591103781" style="display:inline-block;padding:3px 0;color:#fff;text-decoration:underline;text-decoration-color:var(--color-yellow);text-underline-offset:3px">+91 85911 03781</a><br><span style="color:rgba(255,255,255,0.6)">9.00 AM to 5.00 PM</span></span>
         <span style="font-size:14px;line-height:1.7;color:#fff">Park Road, Off Devi Dayal Road,<br>Mulund W, Mumbai 400080</span>
       </div>
     </div>
