@@ -37,7 +37,7 @@
   .nx-ladder { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; height:clamp(300px,34vw,420px); align-items:end; }
   .nx-ladder > a > div { height:var(--h); }
   @media (max-width:700px) {
-    .nx-hero { min-height:0 !important; }
+    .nx-hero:not(.nx-hero-full) { min-height:0 !important; }
     .nx-ladder { grid-template-columns:1fr; height:auto; gap:8px; }
     .nx-ladder > a > div { height:auto; width:var(--h); min-width:62%; min-height:76px; }
     .nx-ladder-axis { display:none !important; }
@@ -332,6 +332,9 @@
 
   /* ================ Round 3 */
   ::selection { background:var(--color-yellow); color:var(--color-charcoal); }
+  /* readable from the first moment, so slow phones are not left with an empty photo; only the position moves */
+  @keyframes settle { from { translate:0 26px; } }
+
   /* the one bar at the top and its menus */
   .nx-dd { height:76px; display:flex; position:relative; }
   .nx-dd > button { border:0; background:none; cursor:pointer; gap:7px; font-family:var(--font-sans); height:100%; }
