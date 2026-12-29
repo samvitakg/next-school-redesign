@@ -146,9 +146,9 @@
      The hero, the first sections and the pinned ScrollCraft sections are left out. */
   main section:not([data-sc-act]):not(.nx-hero):nth-of-type(n+4) { content-visibility:auto; contain-intrinsic-size:auto 700px; }
   /* footer: logo, three link lists and contact in one row; tidy fallbacks on tablets and phones */
-  .nx-foot { display:grid; grid-template-columns:1fr 1.1fr 1.1fr 0.8fr 1.4fr; gap:clamp(24px,3vw,48px); }
-  @media (max-width:1000px) { .nx-foot { grid-template-columns:repeat(3,minmax(0,1fr)); } .nx-foot > a:first-child, .nx-foot > :last-child { grid-column:1 / -1; } }
-  @media (max-width:560px) { .nx-foot { grid-template-columns:repeat(2,minmax(0,1fr)); } .nx-foot > :nth-child(4) { grid-column:1 / -1; } }
+  .nx-foot { display:grid; grid-template-columns:1.1fr 1.1fr 0.8fr 1.4fr; gap:clamp(24px,3vw,48px); }
+  @media (max-width:1000px) { .nx-foot { grid-template-columns:repeat(3,minmax(0,1fr)); } .nx-foot > :last-child { grid-column:1 / -1; } }
+  @media (max-width:560px) { .nx-foot { grid-template-columns:repeat(2,minmax(0,1fr)); } .nx-foot > :nth-child(3) { grid-column:1 / -1; } }
   /* tile rows with a fixed count, so nothing is left alone on its own line */
   .nx-three { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(12px,1.6vw,20px); }
   @media (max-width:700px) { .nx-three { grid-template-columns:repeat(2,minmax(0,1fr)); } }
@@ -202,9 +202,6 @@
       color:rgba(255,255,255,0.22); pointer-events:none; animation:qDrift linear both; animation-timeline:--qs; animation-range:cover 0% cover 100%; }
   @keyframes qDrift { from { transform:translateY(-12%) rotate(-8deg); } to { transform:translateY(22%) rotate(6deg); } }
   /* footer: the wordmark rises out of the bottom edge */
-  .nx-foot-mark { overflow:clip; margin-top:8px; }
-  .nx-foot-mark svg { width:100%; height:auto; color:var(--color-yellow); animation:footRise linear both; animation-timeline:view(); animation-range:entry 0% entry 100%; }
-  @keyframes footRise { from { transform:translateY(70%); } to { transform:none; } }
   /* hover life (uses translate/scale so it stacks with the scroll animations) */
   .nx-grid > article, .nx-tile, .nx-ladder > a > div { transition:translate 0.35s cubic-bezier(0.2,0.7,0.3,1), box-shadow 0.35s ease; }
   .nx-grid > article:hover, .nx-tile:hover { translate:0 -6px; }
@@ -563,7 +560,7 @@
   /* next page: a big photo of where to go next */
   .nx-up { background:var(--color-charcoal); view-timeline:--up; }
   .nx-up > a { position:relative; display:flex; align-items:flex-end; min-height:clamp(340px,64svh,600px); overflow:clip; color:#fff; text-decoration:none; }
-  .nx-up img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; animation:upZoom linear both; animation-timeline:--up; animation-range:entry 0% cover 60%; transition:filter 0.4s ease; }
+  .nx-up img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; animation:upZoom linear both; animation-timeline:--up; animation-range:entry 0% entry 85%; transition:filter 0.4s ease; }
   @keyframes upZoom { from { transform:scale(1.22); clip-path:inset(0 14% 0 14%); } to { transform:none; clip-path:inset(0); } }
   .nx-up > a::before { content:""; position:absolute; inset:0; z-index:1; background:linear-gradient(180deg,rgba(24,28,32,0.12) 0%,rgba(24,28,32,0.5) 45%,rgba(24,28,32,0.93) 100%); }
   .nx-up-in { position:relative; z-index:2; box-sizing:border-box; width:100%; max-width:calc(1320px + 2 * clamp(20px,4vw,32px)); margin:0 auto; padding:40px clamp(20px,4vw,32px) clamp(30px,4vw,54px); display:flex; flex-direction:column; gap:14px; }
@@ -677,7 +674,6 @@
     @keyframes formIn { from { opacity:0; } to { opacity:1; } }
     @keyframes iris { from { clip-path:circle(0% at 50% 50%); } to { clip-path:circle(75% at 50% 50%); } }
     @keyframes qDrift { to { opacity:1; } }
-    @keyframes footRise { from { opacity:0; } to { opacity:1; } }
     .nx-grid > article:hover, .nx-tile:hover, .nx-ladder > a:hover > div { translate:none; }
     .nx-ph:hover img, .nx-vid:hover > img, .nx-rail-ph:hover img, .nx-vid:hover .nx-play { scale:none; }
     .nx-btn:hover .nx-btn-cap { rotate:none; }
@@ -719,7 +715,6 @@
 <footer data-screen-label="Footer" style="background:var(--color-charcoal);padding:72px clamp(20px,4vw,32px) 32px">
   <div style="max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:48px">
     <div class="nx-grid nx-foot">
-      <a href="./" aria-label="NEXT School home" style="align-self:flex-start;color:#fff"><svg viewBox="4 106 792 193" width="139.5" height="34" role="img" aria-label="NEXT" style="display:block;color:currentColor;"><g fill="currentColor"><path d="M4 298V205a96.5 96.5 0 0 1 193 0v93h-44v-93a52.5 52.5 0 0 0-105 0v93z"></path><path d="M225 114h155v41H225zM225 185h155v41H225zM225 258h155v41H225z"></path><path d="M677 108h46v73h73v45h-73v73h-46v-73h-73v-45h73z"></path></g><path d="M424.5 122L586.5 284M586.5 122L424.5 284" stroke="currentColor" stroke-width="44" fill="none"></path></svg></a>
       <div style="display:flex;flex-direction:column;gap:0"><span style="font-size:11px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:var(--color-yellow);padding-bottom:6px">Big Picture Learning</span><a class="h2" href="big-picture/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">What is Big Picture?</a><a class="h2" href="how-big-picture/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">How Big Picture works</a><a class="h2" href="why-big-picture/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">Why Big Picture?</a><a class="h2" href="big-picture-benefits/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">Benefits of Big Picture</a></div>
       <div style="display:flex;flex-direction:column;gap:0"><span style="font-size:11px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:var(--color-yellow);padding-bottom:6px">Schools</span><a class="h2" href="mulund/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">Mulund, Mumbai</a><a class="h2" href="mulund/programs/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">Programs at Mulund</a><a class="h2" href="mulund/hub/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">NEXT Hub</a><a class="h2" href="lower-parel/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">Lower Parel, Mumbai</a><a class="h2" href="south-goa/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">South Goa</a><a class="h2" href="admissions/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">Admissions &amp; fees</a></div>
       <div style="display:flex;flex-direction:column;gap:0"><span style="font-size:11px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:var(--color-yellow);padding-bottom:6px">NEXT School</span><a class="h2" href="about-us/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">About Us</a><a class="h2" href="careers/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">Careers</a><a class="h2" href="contact/" style="display:block;padding:10px 0;font-size:15px;color:#fff;text-decoration:none">Contact</a></div>
@@ -730,7 +725,6 @@
         <span style="font-size:14px;line-height:1.7;color:#fff">Park Road, Off Devi Dayal Road,<br>Mulund W, Mumbai 400080</span>
       </div>
     </div>
-    <div class="nx-foot-mark" aria-hidden="true"><svg viewBox="4 106 792 193" width="656.6" height="160" role="img" aria-label="NEXT" style="display:block;color:var(--color-yellow);"><g fill="currentColor"><path d="M4 298V205a96.5 96.5 0 0 1 193 0v93h-44v-93a52.5 52.5 0 0 0-105 0v93z"></path><path d="M225 114h155v41H225zM225 185h155v41H225zM225 258h155v41H225z"></path><path d="M677 108h46v73h73v45h-73v73h-46v-73h-73v-45h73z"></path></g><path d="M424.5 122L586.5 284M586.5 122L424.5 284" stroke="currentColor" stroke-width="44" fill="none"></path></svg></div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-top:24px;border-top:1px solid rgba(255,255,255,0.16)">
       <span style="font-size:12px;color:rgba(255,255,255,0.55)">Copyright © 2026 NEXT School</span>
       <span style="display:flex;flex-wrap:wrap;gap:4px 18px"><a class="h2" href="https://www.facebook.com/nextschoolmulund/" target="_blank" rel="noopener" style="display:inline-block;padding:10px 0;font-size:13px;font-weight:700;color:#fff;text-decoration:none">Facebook</a><a class="h2" href="https://www.instagram.com/next.school/" target="_blank" rel="noopener" style="display:inline-block;padding:10px 0;font-size:13px;font-weight:700;color:#fff;text-decoration:none">Instagram</a><a class="h2" href="https://www.linkedin.com/company/next-school-mumbai" target="_blank" rel="noopener" style="display:inline-block;padding:10px 0;font-size:13px;font-weight:700;color:#fff;text-decoration:none">LinkedIn</a><a class="h2" href="https://www.youtube.com/channel/UCEb1b2lWpBA0Ux4wi8A4yJA" target="_blank" rel="noopener" style="display:inline-block;padding:10px 0;font-size:13px;font-weight:700;color:#fff;text-decoration:none">YouTube</a><a class="h2" href="https://wa.me/918591103781?text=Hi" target="_blank" rel="noopener" style="display:inline-block;padding:10px 0;font-size:13px;font-weight:700;color:#fff;text-decoration:none">WhatsApp</a></span>
@@ -805,7 +799,7 @@
     const dark = !s.scrolled || s.mobile;
     const q = this.quotes[s.quote] || {};
     const v = {
-      navBg: s.mobile ? 'transparent' : (s.scrolled ? 'rgba(255,255,255,0.96)' : 'rgba(24,28,32,0.28)'),
+      navBg: s.mobile ? 'transparent' : (s.scrolled ? '#fff' : 'rgba(24,28,32,0.28)'),
       navBlur: 'none',   // no blur: behind a 96% white bar it is invisible, and it costs work on every scroll frame
       navBorder: s.scrolled && !s.mobile ? 'var(--color-gray-200)' : 'rgba(255,255,255,0.14)',
       navInk: dark ? '#fff' : 'var(--color-charcoal)',
