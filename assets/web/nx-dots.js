@@ -159,7 +159,8 @@
       liquid(); wake();
     }
     // the cursor stirs a small sheet of liquid (a coarse grid of currents); the dots lean with those currents and part around
-    // the cursor itself. Every dot has the same firm spring, set so it glides to its place and stops there without swinging past.
+    // the cursor itself. No two dots do quite the same: some are pushed further, some come home
+    // sooner, and the gap has an uneven edge. Every spring still stops without swinging past, so nothing wobbles.
     var FW = 0, FH = 0, CELL = 1, FU, FV, F2, F3, PR, DV, stir = 0;
     function liquid() { CELL = 26 * ss; FW = Math.ceil(W / CELL) + 3; FH = Math.ceil(H / CELL) + 3; var n = FW * FH; FU = new Float32Array(n); FV = new Float32Array(n); F2 = new Float32Array(n); F3 = new Float32Array(n); PR = new Float32Array(n); DV = new Float32Array(n); stir = 0; }
     function look(A, x, y) { x = x < 0 ? 0 : x > FW - 1.01 ? FW - 1.01 : x; y = y < 0 ? 0 : y > FH - 1.01 ? FH - 1.01 : y; var i = x | 0, j = y | 0, k = j * FW + i; x -= i; y -= j;
@@ -185,13 +186,18 @@
       if (cur) { var e = 1 - Math.exp(-dt * 26); cur.px = cur.sx; cur.py = cur.sy; cur.sx += (cur.x - cur.sx) * e; cur.sy += (cur.y - cur.sy) * e; }   // mouse reports come unevenly; this evens them out
       flow(dt);
       if (!moving && !stir && amp < 0.01) return;
-      var R = Math.min(86, stage.clientWidth * 0.15) * ss, PART = R * 0.36 * amp, CAP = 60 * ss, K = 120, F = 2 * Math.sqrt(K), LEAN = 0.022, cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt), most = 0, x = cur ? cur.sx : 1e6, y = cur ? cur.sy : 1e6;
+      var R = Math.min(86, stage.clientWidth * 0.15) * ss, PART = R * 0.36 * amp, CAP = 60 * ss, LEAN = 0.022, U1 = 0.024 / ss, U2 = 0.041 / ss, WIDE = R * R * 1.7, NEAR = 324 * ss * ss, cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt), most = 0, x = cur ? cur.sx : 1e6, y = cur ? cur.sy : 1e6;
       for (var i = 0, a = 0, b = 0, g = 0; i < N; i++, a += 10, b += 2, g += 4) {
         var t = form * 1.5 - G[g + 2] * 0.5; t = t < 0 ? 0 : t > 1 ? 1 : t; t = t * t * t * (t * (t * 6 - 15) + 10);
         var px = P[a] + 0.6, py = P[a + 1] - 1.75, pz = P[a + 2], qx = px * cy + pz * sy, qz = pz * cy - px * sy, z = py * st + qz * ct, d = 15 / (15 - z) * scale;
         var hx = G[g] + (qx * d + shift[0] - G[g]) * t, hy = G[g + 1] + ((py * ct - qz * st) * d + shift[1] - G[g + 1]) * t, dx = hx - x, dy = hy - y, l = dx * dx + dy * dy, tx = 0, ty = 0, ux, uy, ox = O[b], oy = O[b + 1];
-        if (l < R * R && PART > 0.01) { l = Math.sqrt(l) || 1; var h = 1 - l / R; h = h * h * (3 - 2 * h) * PART; tx = dx / l * h; ty = dy / l * h; }
-        if (stir) { ux = (hx + W / 2) / CELL + 1; uy = (hy + H / 2) / CELL + 1; tx += look(FU, ux, uy) * LEAN; ty += look(FV, ux, uy) * LEAN; }
+        var r = G[g + 3], r2 = r * 7.13 % 1, h = Math.min(1, (ox * ox + oy * oy) / NEAR), K = 110 + (45 + 135 * r2 * r2 - 110) * h, F = 2 * Math.sqrt(K), c = l / (WIDE * 2.6);   // K: how quickly this dot answers; dots that have barely moved all answer alike, so the rest of the school stays neat
+        if (l < WIDE && PART > 0.01) {
+          var n1 = Math.sin(hx * U1 + hy * U2) * 0.6 + Math.sin(hy * U1 * 1.7 - hx * U2 * 0.8) * 0.4;   // smooth unevenness that belongs to the place, so a resting cursor stays still
+          l = Math.sqrt(l) || 1; h = 1 - l / (R * (1 + n1 * 0.28));
+          if (h > 0) { h = h * h * (3 - 2 * h) * PART * (0.65 + r * 0.7 + (r > 0.92 ? 0.55 : 0)); var curl = n1 * 0.55 + (r2 - 0.5) * 0.5; tx = (dx - dy * curl) / l * h; ty = (dy + dx * curl) / l * h; }
+        }
+        if (stir) { ux = (hx + W / 2) / CELL + 1; uy = (hy + H / 2) / CELL + 1; h = LEAN / (1 + c * c); tx += look(FU, ux, uy) * h; ty += look(FV, ux, uy) * h; }
         if (!tx && !ty && !ox && !oy) continue;
         l = Math.sqrt(tx * tx + ty * ty); if (l > 1) { h = CAP * Math.tanh(l / CAP) / l; tx *= h; ty *= h; }
         V[b] += ((tx - ox) * K - V[b] * F) * dt; V[b + 1] += ((ty - oy) * K - V[b + 1] * F) * dt; ox += V[b] * dt; oy += V[b + 1] * dt;
