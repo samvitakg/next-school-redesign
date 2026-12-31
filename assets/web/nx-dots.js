@@ -1,9 +1,9 @@
 /* NEXT School in 20,000 dots, one for each hour the page talks about.
-   The dots start as a plain block, then drift together into the Mulund building. Drag to turn it; near the cursor (or a
-   finger) the dots part softly and spring back. No library: one WebGL draw call.
+   The dots start as a plain block, then drift together into the Mulund building. Drag to turn it; the cursor (or a
+   finger) stirs the dots like liquid, and they spring back. No library: one WebGL draw call.
 
    What keeps it calm: every dot is small and sits on one even spacing over the walls; nothing is drawn except dots (the
-   walls that hide the far side are invisible); the push has a fixed limit, so it can never burst; and the canvas is drawn at
+   walls that hide the far side are invisible); how far a dot can drift has a fixed limit, so it can never burst; and the canvas is drawn at
    double size on ordinary screens, so rows of dots do not shimmer into lines.
 
    The shape is modelled by hand from the school's own photos (building-day, building-round, exterior-dusk). Those show
@@ -103,7 +103,7 @@
     + 'vec3 lit=c*mix(1.,.93+.07*sin(time*.9+g.w*40.),step(.2,s.y)*(1.-calm));'
     + 'col=vec4(mix(vec3(.55,.61,.68),lit*(1.+hot*.25),t),mix(.8,face,t)*(calm>.5?abs(t*2.-1.):1.));glow=s.y*t*.5;'
     + 'gl_PointSize=max(1.5,mix(1.7*ss,s.x*space*scale*d*.8,t))*1.25;'
-    + 'float z=mix(-.99,far(q.z)*2.-1.-.004,smoothstep(.9,1.,t));gl_Position=vec4(mv/(res*.5),z,1.);}';
+    + 'float z=mix(-.99,far(q.z)*2.-1.-.004-.11*smoothstep(0.,.35,hot),smoothstep(.9,1.,t));gl_Position=vec4(mv/(res*.5),z,1.);}';
   var FS = 'precision mediump float;varying vec4 col;varying float glow;void main(){float r=length(gl_PointCoord-.5)*2.;'
     + 'float a=smoothstep(1.,.6,r)*col.a;if(a<.02)discard;gl_FragColor=vec4(col.rgb*a,a*(1.-glow));}';
   var BV = 'precision highp float;attribute vec4 b;' + CAM + 'void main(){vec3 q=turn(b.xyz);gl_Position=vec4((q.xy*C/(C-q.z)*scale+shift)/(res*.5),far(q.z)*2.-1.,1.);}';
@@ -146,21 +146,44 @@
       var wide = r.width > 900;    // beside the words on wide screens, centred on small ones
       scale = 1.01 * Math.min(W * (wide ? 0.62 : 0.96) / 14.2, H / (wide ? 8.6 : 7.6)); shift = [wide ? W * 0.192 : W * 0.045, wide ? -H * 0.02 : H * 0.035];
       if (wide) grid(W * 0.192, 0, W * 0.56, H * 0.66); else grid(0, H * 0.06, W * 0.9, H * 0.7);
-      wake();
+      liquid(); wake();
     }
-    // the cursor: dots near it lean away by a set distance at most, each on its own little spring
+    // the cursor stirs a small sheet of liquid (a coarse grid of currents); the dots ride those currents, each on its own
+    // spring, so they always come home. Nearest the cursor they also part a little. Nothing can travel further than CAP.
+    var FW = 0, FH = 0, CELL = 1, FU, FV, F2, F3, PR, DV, stir = 0;
+    function liquid() { CELL = 26 * ss; FW = Math.ceil(W / CELL) + 3; FH = Math.ceil(H / CELL) + 3; var n = FW * FH; FU = new Float32Array(n); FV = new Float32Array(n); F2 = new Float32Array(n); F3 = new Float32Array(n); PR = new Float32Array(n); DV = new Float32Array(n); stir = 0; }
+    function look(A, x, y) { x = x < 0 ? 0 : x > FW - 1.01 ? FW - 1.01 : x; y = y < 0 ? 0 : y > FH - 1.01 ? FH - 1.01 : y; var i = x | 0, j = y | 0, k = j * FW + i; x -= i; y -= j;
+      return (A[k] * (1 - x) + A[k + 1] * x) * (1 - y) + (A[k + FW] * (1 - x) + A[k + FW + 1] * x) * y; }
+    function flow(dt) {
+      var i, j, k, n, t, fade = Math.exp(-2.6 * dt), top = 0;
+      if (cur && cur.on) {   // the whole stroke since the last frame, so a fast swipe leaves no gaps
+        var ax = (cur.px + W / 2) / CELL + 1, ay = (cur.py + H / 2) / CELL + 1, bx = (cur.x + W / 2) / CELL + 1, by = (cur.y + H / 2) / CELL + 1, sx = bx - ax, sy = by - ay, ll = sx * sx + sy * sy;
+        var vx = (cur.x - cur.px) / dt, vy = (cur.y - cur.py) / dt, sp = Math.hypot(vx, vy), lim = 1500 * ss; if (sp > lim) { vx *= lim / sp; vy *= lim / sp; }
+        if (sp > 4) { for (j = 0, k = 0; j < FH; j++) for (i = 0; i < FW; i++, k++) {
+          t = ll ? ((i - ax) * sx + (j - ay) * sy) / ll : 0; t = t < 0 ? 0 : t > 1 ? 1 : t; var ex = i - ax - sx * t, ey = j - ay - sy * t, w = Math.exp(-(ex * ex + ey * ey) / 2.6) * 0.75;
+          if (w > 0.01) { FU[k] += (vx - FU[k]) * w; FV[k] += (vy - FV[k]) * w; } } stir = 1; }
+      }
+      if (!stir) return;
+      for (n = 0; n < 10; n++) for (j = 1; j < FH - 1; j++) for (i = 1; i < FW - 1; i++) {   // liquid cannot pile up, so it curls round instead
+        k = j * FW + i; if (!n) { DV[k] = (FU[k + 1] - FU[k - 1] + FV[k + FW] - FV[k - FW]) / 2; PR[k] *= 0.6; } PR[k] = (PR[k - 1] + PR[k + 1] + PR[k - FW] + PR[k + FW] - DV[k]) / 4; }
+      for (j = 1; j < FH - 1; j++) for (i = 1; i < FW - 1; i++) { k = j * FW + i; FU[k] -= (PR[k + 1] - PR[k - 1]) / 2; FV[k] -= (PR[k + FW] - PR[k - FW]) / 2; }
+      for (j = 0, k = 0; j < FH; j++) for (i = 0; i < FW; i++, k++) { var qx = i - FU[k] * dt / CELL, qy = j - FV[k] * dt / CELL; F2[k] = look(FU, qx, qy) * fade; F3[k] = look(FV, qx, qy) * fade; t = Math.abs(F2[k]) + Math.abs(F3[k]); if (t > top) top = t; }
+      t = FU; FU = F2; F2 = t; t = FV; FV = F3; F3 = t; if (top < 3) { FU.fill(0); FV.fill(0); PR.fill(0); stir = 0; }
+    }
     function push(dt) {
-      var want = cur && cur.on ? 0.4 + 0.6 * Math.min(1, cur.v / 700) : 0; amp += (want - amp) * Math.min(1, dt * 7);
-      if (cur) { cur.v *= Math.pow(0.02, dt); var e = Math.min(1, dt * 14); cur.sx += (cur.x - cur.sx) * e; cur.sy += (cur.y - cur.sy) * e; }
-      if (!moving && amp < 0.01) return;
-      var R = Math.min(74, stage.clientWidth * 0.12) * ss, MAXP = R * 0.36, cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt), most = 0, x = cur ? cur.sx : 1e6, y = cur ? cur.sy : 1e6, K = 70, F = 10.5;
+      amp += ((cur && cur.on ? 1 : 0) - amp) * Math.min(1, dt * 12); flow(dt); if (cur) { cur.px = cur.x; cur.py = cur.y; }
+      if (!moving && !stir && amp < 0.01) return;
+      var R = Math.min(64, stage.clientWidth * 0.11) * ss, PART = R * 0.24 * amp, CAP = 46 * ss, cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt), most = 0, x = cur ? cur.x : 1e6, y = cur ? cur.y : 1e6;
       for (var i = 0, a = 0, b = 0, g = 0; i < N; i++, a += 10, b += 2, g += 4) {
         var t = form * 1.5 - G[g + 2] * 0.5; t = t < 0 ? 0 : t > 1 ? 1 : t; t = t * t * t * (t * (t * 6 - 15) + 10);
         var px = P[a] + 0.6, py = P[a + 1] - 1.75, pz = P[a + 2], qx = px * cy + pz * sy, qz = pz * cy - px * sy, z = py * st + qz * ct, d = 15 / (15 - z) * scale;
-        var dx = G[g] + (qx * d + shift[0] - G[g]) * t - x, dy = G[g + 1] + ((py * ct - qz * st) * d + shift[1] - G[g + 1]) * t - y, l = dx * dx + dy * dy, tx = 0, ty = 0;
-        if (l < R * R && amp > 0.005) { l = Math.sqrt(l) || 1; var h = 1 - l / R; h = h * h * (3 - 2 * h) * MAXP * amp * (0.75 + 0.5 * G[g + 3]); tx = dx / l * h; ty = dy / l * h; }
-        var ox = O[b], oy = O[b + 1]; if (!tx && !ty && !ox && !oy) continue;
-        V[b] += ((tx - ox) * K - V[b] * F) * dt; V[b + 1] += ((ty - oy) * K - V[b + 1] * F) * dt; ox += V[b] * dt; oy += V[b + 1] * dt;
+        var hx = G[g] + (qx * d + shift[0] - G[g]) * t, hy = G[g + 1] + ((py * ct - qz * st) * d + shift[1] - G[g + 1]) * t, dx = hx - x, dy = hy - y, l = dx * dx + dy * dy, tx = 0, ty = 0, ux = 0, uy = 0, r = G[g + 3], ox = O[b], oy = O[b + 1];
+        if (stir) { ux = (hx + ox + W / 2) / CELL + 1; uy = (hy + oy + H / 2) / CELL + 1; t = look(FU, ux, uy); uy = look(FV, ux, uy); ux = t; }
+        if (l < R * R && PART > 0.01) { l = Math.sqrt(l) || 1; var h = 1 - l / R; h = h * h * (3 - 2 * h) * PART; tx = dx / l * h; ty = dy / l * h; }
+        if (!tx && !ty && !ox && !oy && Math.abs(ux) + Math.abs(uy) < 2) continue;
+        var K = 62 + r * 26, F = 9.5 + r * 2.5, A = 3.5 + r * 1.4;   // every dot is a little different, so they flow rather than march
+        V[b] += (ux * A + (tx - ox) * K - V[b] * F) * dt; V[b + 1] += (uy * A + (ty - oy) * K - V[b + 1] * F) * dt; ox += V[b] * dt; oy += V[b + 1] * dt;
+        l = Math.sqrt(ox * ox + oy * oy); if (l > CAP * 0.5) { h = CAP * (0.5 + 0.5 * Math.tanh((l / CAP - 0.5) * 2)) / l; if (h < 1) { h = 1 - (1 - h) * Math.min(1, dt * 30); ox *= h; oy *= h; } }
         var big = Math.abs(ox) + Math.abs(oy) + (Math.abs(V[b]) + Math.abs(V[b + 1])) * 0.1; if (big < 0.05 && !tx && !ty) { ox = oy = V[b] = V[b + 1] = 0; } else if (big > most) most = big;
         O[b] = ox; O[b + 1] = oy;
       }
@@ -189,9 +212,8 @@
 
     // cursor / finger
     box.addEventListener('pointermove', function (e) {
-      var r = stage.getBoundingClientRect(), x = (e.clientX - r.left) * ss - W / 2, y = H / 2 - (e.clientY - r.top) * ss, now = performance.now();
-      if (!cur || !cur.on) cur = { x: x, y: y, sx: x, sy: y, v: 0, at: now, on: true };
-      else { cur.v = Math.max(cur.v, Math.min(1400, Math.hypot(x - cur.x, y - cur.y) / ss / Math.max(8, now - cur.at) * 1000)); cur.x = x; cur.y = y; cur.at = now; }
+      var r = stage.getBoundingClientRect(), x = (e.clientX - r.left) * ss - W / 2, y = H / 2 - (e.clientY - r.top) * ss;
+      if (!cur || !cur.on) cur = { x: x, y: y, px: x, py: y, on: true }; else { cur.x = x; cur.y = y; }
       if (drag) { var dx = (e.clientX - drag.x) / stage.clientWidth * 3.4; turn = drag.turn + dx; vel = (e.clientX - drag.px) / stage.clientWidth * 90; drag.px = e.clientX; }
       wake();
     });

@@ -504,13 +504,16 @@
   .nx-flip-ctl { max-width:1320px; margin:0 auto; padding:0 clamp(20px,4vw,32px); }
   .nx-flip-ctl[hidden] { display:none; }
   .nx-flip .nx-flip-ctl { position:sticky; top:76px; z-index:5; padding-top:14px; padding-bottom:16px; background:var(--color-gray-50); display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:clamp(12px,2.4vw,28px); font-family:var(--font-display); font-size:clamp(15px,1.6vw,21px); font-weight:800; }
-  .nx-flip-ctl input { -webkit-appearance:none; appearance:none; width:100%; height:52px; margin:0; background:transparent; cursor:grab; }
-  .nx-flip-ctl input:active { cursor:grabbing; }
-  .nx-flip-ctl input::-webkit-slider-runnable-track { height:10px; border-radius:99px; background:linear-gradient(90deg,var(--color-yellow) var(--v,0%),var(--color-gray-400) var(--v,0%)); }
-  .nx-flip-ctl input::-moz-range-track { height:10px; border-radius:99px; background:linear-gradient(90deg,var(--color-yellow) var(--v,0%),var(--color-gray-400) var(--v,0%)); }
-  .nx-flip-ctl input::-webkit-slider-thumb { -webkit-appearance:none; width:48px; height:48px; margin-top:-19px; border-radius:50%; border:6px solid #fff; background:var(--color-charcoal); box-shadow:0 8px 22px rgba(45,50,54,0.35); }
-  .nx-flip-ctl input::-moz-range-thumb { width:36px; height:36px; border-radius:50%; border:6px solid #fff; background:var(--color-charcoal); box-shadow:0 8px 22px rgba(45,50,54,0.35); }
-  .nx-flip-ctl input:focus-visible { outline:3px solid var(--color-cyan-ink); outline-offset:2px; border-radius:99px; }
+  /* the bar and the handle are drawn here and moved with transforms, so they glide; the real slider lies on top, unseen */
+  .nx-flip-bar { --v:0; position:relative; height:52px; container-type:inline-size; }
+  .nx-flip-bar::before, .nx-flip-bar::after { content:""; position:absolute; left:0; right:0; top:21px; height:10px; border-radius:99px; background:var(--color-gray-400); }
+  .nx-flip-bar::after { background:var(--color-yellow); clip-path:inset(0 calc((1 - var(--v)) * (100% - 48px) + 24px) 0 0 round 99px); }
+  .nx-flip-bar i { position:absolute; z-index:1; left:0; top:2px; box-sizing:border-box; width:48px; height:48px; border-radius:50%; border:6px solid #fff; background:var(--color-charcoal); box-shadow:0 8px 22px rgba(45,50,54,0.35); transform:translateX(calc(var(--v) * (100cqw - 48px))); will-change:transform; }
+  .nx-flip-bar input { position:absolute; inset:0; z-index:2; -webkit-appearance:none; appearance:none; width:100%; height:52px; margin:0; background:transparent; cursor:grab; touch-action:pan-y; }
+  .nx-flip-bar input:active { cursor:grabbing; }
+  .nx-flip-bar input::-webkit-slider-runnable-track { height:52px; background:transparent; } .nx-flip-bar input::-moz-range-track { height:52px; background:transparent; }
+  .nx-flip-bar input::-webkit-slider-thumb { -webkit-appearance:none; width:48px; height:52px; border:0; background:transparent; } .nx-flip-bar input::-moz-range-thumb { width:48px; height:52px; border:0; background:transparent; }
+  .nx-flip-bar input:focus-visible { outline:3px solid var(--color-cyan-ink); outline-offset:2px; border-radius:99px; }
   .nx-flip .nx-split-rows { grid-template-columns:1fr; gap:4px; }
   .nx-flip .nx-split-hdr { display:block; position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
   .nx-flip .nx-split-row:not(.nx-split-hdr) { display:grid; background:#fff; }
@@ -520,7 +523,7 @@
   .nx-flip .nx-split-b > span { translate:-40px 0; transition:translate 0.55s cubic-bezier(0.16,0.84,0.24,1); }
   .nx-flip .on .nx-split-b { clip-path:inset(0); }
   .nx-flip .on .nx-split-b > span { translate:0 0; }
-  @media (max-width:640px) { .nx-flip .nx-flip-ctl { grid-template-columns:1fr 1fr; gap:0; padding-top:10px; padding-bottom:8px; } .nx-flip-ctl input { grid-row:2; grid-column:1 / -1; } .nx-flip-ctl span:last-child { text-align:right; } }
+  @media (max-width:640px) { .nx-flip .nx-flip-ctl { grid-template-columns:1fr 1fr; gap:0; padding-top:10px; padding-bottom:8px; } .nx-flip-bar { grid-row:2; grid-column:1 / -1; } .nx-flip-ctl span:last-child { text-align:right; } }
 
   /* three structures: tap one and it opens wide */
   .nx-trip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(12px,1.6vw,20px); }
@@ -739,7 +742,7 @@
 </div>
 </section>
 <section class="nx-split" data-nx-flip data-screen-label="Comparison">
-  <div class="nx-flip-ctl" hidden><span>Regular school</span><input type="range" min="0" max="100" value="0" aria-label="Turn the rows from regular school to Big Picture school"><span>Big Picture school</span></div>
+  <div class="nx-flip-ctl" hidden><span>Regular school</span><div class="nx-flip-bar"><input type="range" min="0" max="100" value="0" aria-label="Turn the rows from regular school to Big Picture school"><i aria-hidden="true"></i></div><span>Big Picture school</span></div>
   <div role="table" aria-label="Regular schools vs. Big Picture schools" class="nx-split-rows" style="max-width:1320px;margin:0 auto;padding:0 clamp(20px,4vw,32px)">
     <div role="row" class="nx-split-row nx-split-hdr"><span role="columnheader">Regular school</span><span role="columnheader">Big Picture school</span></div>
     <div role="row" class="nx-split-row" style="--c:var(--color-yellow);--k:#2D3236"><span role="cell" class="nx-split-a"><span>Top-Down Teaching</span></span><span role="cell" class="nx-split-b"><span>Student as the Centre of Learning</span></span></div><div role="row" class="nx-split-row" style="--c:var(--color-cyan);--k:#2D3236"><span role="cell" class="nx-split-a"><span>Large class size with teacher as centre, students as audience</span></span><span role="cell" class="nx-split-b"><span>Small class size with various personalised modes of learning</span></span></div><div role="row" class="nx-split-row" style="--c:var(--color-green);--k:#2D3236"><span role="cell" class="nx-split-a"><span>No room for passions and interests</span></span><span role="cell" class="nx-split-b"><span>Helps students pursue and develop their passions</span></span></div><div role="row" class="nx-split-row" style="--c:var(--color-purple);--k:#fff"><span role="cell" class="nx-split-a"><span>Academic learning only</span></span><span role="cell" class="nx-split-b"><span>Academic as well as real world learning</span></span></div><div role="row" class="nx-split-row" style="--c:var(--color-red-deep);--k:#fff"><span role="cell" class="nx-split-a"><span>Values obedience and compliance</span></span><span role="cell" class="nx-split-b"><span>Values 21st century skills like creativity, communication, collaboration</span></span></div><div role="row" class="nx-split-row" style="--c:var(--color-yellow);--k:#2D3236"><span role="cell" class="nx-split-a"><span>Learning through memorisation and knowledge retention</span></span><span role="cell" class="nx-split-b"><span>Deeper and more authentic learning through doing real work and projects</span></span></div><div role="row" class="nx-split-row" style="--c:var(--color-cyan);--k:#2D3236"><span role="cell" class="nx-split-a"><span>No room for differences in how children learn</span></span><span role="cell" class="nx-split-b"><span>Personalises learning for each child</span></span></div><div role="row" class="nx-split-row" style="--c:var(--color-green);--k:#2D3236"><span role="cell" class="nx-split-a"><span>Parents only occasionally involved</span></span><span role="cell" class="nx-split-b"><span>Parents an intimate part of the learning team</span></span></div><div role="row" class="nx-split-row" style="--c:var(--color-purple);--k:#fff"><span role="cell" class="nx-split-a"><span>Inhibits motivation and curiosity</span></span><span role="cell" class="nx-split-b"><span>Increases motivation, unleashes curiosity</span></span></div><div role="row" class="nx-split-row" style="--c:var(--color-red-deep);--k:#fff"><span role="cell" class="nx-split-a"><span>Affords very little autonomy, freedom and choice</span></span><span role="cell" class="nx-split-b"><span>Gives students a lot of autonomy, agency and choice</span></span></div><div role="row" class="nx-split-row" style="--c:var(--color-yellow);--k:#2D3236"><span role="cell" class="nx-split-a"><span>Works for many</span></span><span role="cell" class="nx-split-b"><span>Works for many more</span></span></div>

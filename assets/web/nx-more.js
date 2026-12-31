@@ -79,22 +79,29 @@
 
   // ---------------------------------------------------------------- regular school -> Big Picture school
   all('[data-nx-flip]').forEach(function (box) {
-    var ctl = box.querySelector('.nx-flip-ctl'), inp = ctl.querySelector('input'), rows = all('.nx-split-row:not(.nx-split-hdr)', box), mine = false, busy = false;
+    var ctl = box.querySelector('.nx-flip-ctl'), inp = ctl.querySelector('input'), rows = all('.nx-split-row:not(.nx-split-hdr)', box), bar = ctl.querySelector('.nx-flip-bar'),
+      mine = false, goal = 0, now = 0, last = 0, raf = 0, on = -1;
     box.classList.add('nx-flip'); ctl.hidden = false;
-    function set(v) {
-      inp.value = v; ctl.style.setProperty('--v', v + '%'); var on = 0;
-      rows.forEach(function (r, i) { var x = v >= (i + 0.6) / rows.length * 100; if (x) on++; r.classList.toggle('on', x); });
-      inp.setAttribute('aria-valuetext', on + ' of ' + rows.length + ' changed to Big Picture');
+    // the handle glides to where it should be, a little every frame, and the rows turn over as it passes them
+    function paint() {
+      bar.style.setProperty('--v', (now / 100).toFixed(4)); var n = 0;
+      rows.forEach(function (r, i) { var x = now >= (i + 0.6) / rows.length * 100; if (x) n++; r.classList.toggle('on', x); });
+      if (n !== on) { on = n; inp.setAttribute('aria-valuetext', on + ' of ' + rows.length + ' changed to Big Picture'); }
     }
-    inp.addEventListener('input', function () { mine = true; set(+inp.value); });
+    function step(t) {
+      var dt = Math.min(0.05, (t - last) / 1000); last = t; now += (goal - now) * (1 - Math.exp(-dt * (mine ? 20 : 9)));
+      if (Math.abs(goal - now) < 0.04) now = goal; paint(); raf = now === goal ? 0 : requestAnimationFrame(step);
+    }
+    function go(v) { goal = v; if (!raf && now !== goal) { last = performance.now(); raf = requestAnimationFrame(step); } }
+    inp.addEventListener('input', function () { mine = true; go(+inp.value); });
     inp.addEventListener('pointerdown', function () { mine = true; });
-    // until someone takes the handle, scrolling turns the rows over
+    // until someone takes the handle, scrolling moves it: by how far the list has passed the middle of the screen, not row by row
     function scroll() {
-      busy = false; if (mine) return; var h = innerHeight, n = 0;
-      rows.forEach(function (r) { if (r.getBoundingClientRect().top < h * 0.52) n++; }); set(n / rows.length * 100);
+      if (mine) return; var a = rows[0].getBoundingClientRect().top, b = rows[rows.length - 1].getBoundingClientRect().bottom;
+      var v = Math.max(0, Math.min(100, (innerHeight * 0.52 - a) / (b - a) * 100)); inp.value = v; go(v);
     }
-    addEventListener('scroll', function () { if (!busy && !mine) { busy = true; requestAnimationFrame(scroll); } }, { passive: true });
-    scroll();
+    addEventListener('scroll', scroll, { passive: true });
+    scroll(); now = goal; paint();
   });
 
   // ---------------------------------------------------------------- three panels, one open
