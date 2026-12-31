@@ -75,7 +75,7 @@
     if (D.length < N) D = dots(sp /= 1.002);
     var A = new Float32Array(N * 10); for (var i = 0; i < N; i++) A.set(D[i], i * 10); space = sp; return A;
   }
-  function body() {     // plain dark walls and balcony slabs, never visible, only there to hide the far side
+  function body() {     // plain dark walls and balcony slabs, never visible: they are drawn into a small hidden picture of distances, and each dot looks itself up in it
     var T = [];
     function wall(off, y0, y1, m) { var o = outline(off, 140); for (var i = 0; i < 140; i++) { var a = o[i], b = o[(i + 1) % 140];
       T.push(a[0], y0, a[1], m, b[0], y0, b[1], m, a[0], y1, a[1], m, a[0], y1, a[1], m, b[0], y0, b[1], m, b[0], y1, b[1], m); } }
@@ -92,34 +92,36 @@
     + 'vec3 turn(vec3 p){float cy=cos(yaw),sy=sin(yaw),cx=cos(tilt),sx=sin(tilt);vec3 q=p-vec3(-.6,1.75,0.);q=vec3(q.x*cy+q.z*sy,q.y,-q.x*sy+q.z*cy);return vec3(q.x,q.y*cx-q.z*sx,q.y*sx+q.z*cx);}'
     + 'float far(float z){return clamp((C-z)/40.,0.,1.);}';
   var VS = 'precision highp float;attribute vec3 p;attribute vec2 n;attribute vec3 c;attribute vec2 s;attribute vec4 g;attribute vec2 o;' + CAM
-    + 'uniform float form,time,ss,calm,space;varying vec4 col;varying float glow;'
+    + 'uniform float form,time,ss,calm,space;uniform sampler2D hide;varying vec4 col;varying float glow;'
+    + 'float clear(vec2 u,float z){return step(z-.002,dot(texture2D(hide,u).rgb,vec3(1.,1./255.,1./65025.)));}'
     + 'void main(){'
     + 'float t=clamp(form*1.5-g.z*.5,0.,1.);t=t*t*t*(t*(t*6.-15.)+10.);vec3 q=turn(p);'    // each dot leaves at its own moment
     + 'float d=C/(C-q.z);vec2 m=q.xy*d*scale+shift;'
     + 'float solid=step(.01,dot(n,n)),face=mix(1.,smoothstep(-.04,.2,-n.x*sin(yaw)+n.y*cos(yaw)),solid);'
     + 'vec2 mv=mix(g.xy,m,calm>.5?step(.5,t):t);'
     + 'float w=g.w*6.283;mv+=sin(t*3.14159)*(1.-calm)*vec2(cos(w),sin(w))*(4.+g.w*16.)*ss;'   // a slight drift on the way, never a burst
+    + 'vec2 u=m/res+.5,e=vec2(1.2*ss)/res;float z=far(q.z),see=(clear(u,z)*2.+clear(u+vec2(e.x,0.),z)+clear(u-vec2(e.x,0.),z)+clear(u+vec2(0.,e.y),z)+clear(u-vec2(0.,e.y),z))/6.;'
     + 'mv+=o;float hot=min(1.,length(o)/(14.*ss));'
     + 'vec3 lit=c*mix(1.,.93+.07*sin(time*.9+g.w*40.),step(.2,s.y)*(1.-calm));'
-    + 'col=vec4(mix(vec3(.55,.61,.68),lit*(1.+hot*.25),t),mix(.8,face,t)*(calm>.5?abs(t*2.-1.):1.));glow=s.y*t*.5;'
+    + 'col=vec4(mix(vec3(.55,.61,.68),lit*(1.+hot*.25),t),mix(.8,face,t)*(calm>.5?abs(t*2.-1.):1.)*mix(1.,see,smoothstep(.9,1.,t)));glow=s.y*t*.5;'
     + 'gl_PointSize=max(1.5,mix(1.7*ss,s.x*space*scale*d*.8,t))*1.25;'
-    + 'float z=mix(-.99,far(q.z)*2.-1.-.004-.11*smoothstep(0.,.35,hot),smoothstep(.9,1.,t));gl_Position=vec4(mv/(res*.5),z,1.);}';
+    + 'gl_Position=vec4(mv/(res*.5),0.,1.);}';
   var FS = 'precision mediump float;varying vec4 col;varying float glow;void main(){float r=length(gl_PointCoord-.5)*2.;'
     + 'float a=smoothstep(1.,.6,r)*col.a;if(a<.02)discard;gl_FragColor=vec4(col.rgb*a,a*(1.-glow));}';
-  var BV = 'precision highp float;attribute vec4 b;' + CAM + 'void main(){vec3 q=turn(b.xyz);gl_Position=vec4((q.xy*C/(C-q.z)*scale+shift)/(res*.5),far(q.z)*2.-1.,1.);}';
-  var BF = 'precision mediump float;void main(){gl_FragColor=vec4(0.);}';
+  var BV = 'precision highp float;attribute vec4 b;varying float z;' + CAM + 'void main(){vec3 q=turn(b.xyz);z=far(q.z);gl_Position=vec4((q.xy*C/(C-q.z)*scale+shift)/(res*.5),z*2.-1.,1.);}';
+  var BF = 'precision highp float;varying float z;void main(){vec3 k=fract(z*vec3(1.,255.,65025.));gl_FragColor=vec4(k.x-k.y/255.,k.y-k.z/255.,k.z,1.);}';
 
   function start() {
     var cv = document.createElement('canvas'), gl;
-    try { gl = cv.getContext('webgl', { alpha: true, antialias: false, depth: true, premultipliedAlpha: true, powerPreference: 'low-power' }); } catch (e) { gl = null; }
-    if (!gl) return fallback();
+    try { gl = cv.getContext('webgl', { alpha: true, antialias: false, depth: false, premultipliedAlpha: true, powerPreference: 'low-power' }); } catch (e) { gl = null; }
+    if (!gl || !gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS)) return fallback();
     function sh(type, src) { var x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); return x; }
     function prog(v, f) { var x = gl.createProgram(); gl.attachShader(x, sh(gl.VERTEX_SHADER, v)); gl.attachShader(x, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(x); return gl.getProgramParameter(x, gl.LINK_STATUS) ? x : null; }
     var pr = prog(VS, FS), pb = prog(BV, BF); if (!pr || !pb) return fallback();
     cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', stage.getAttribute('data-label') || '');
     stage.appendChild(cv);
 
-    var U = {}, B = {}; ['form', 'time', 'yaw', 'tilt', 'ss', 'scale', 'calm', 'res', 'shift', 'space'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+    var U = {}, B = {}; ['form', 'time', 'yaw', 'tilt', 'ss', 'scale', 'calm', 'res', 'shift', 'space', 'hide'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
     ['yaw', 'tilt', 'scale', 'res', 'shift'].forEach(function (k) { B[k] = gl.getUniformLocation(pb, k); });
     function store(data) { var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return b; }
     var P = build(), dotBuf = store(P), walls = body(), wallBuf = store(walls), G = new Float32Array(N * 4), O = new Float32Array(N * 2), V = new Float32Array(N * 2), offBuf = store(O);
@@ -134,7 +136,15 @@
       for (var i = 0; i < N; i++) { var k = order[i], x = k % cols, r = (k * 0.61803) % 1; G[i * 4] = x0 + x * pitch; G[i * 4 + 1] = y0 - Math.floor(k / cols) * pitch; G[i * 4 + 2] = x / cols * 0.8 + r * 0.2; G[i * 4 + 3] = r; }
       gl.bindBuffer(gl.ARRAY_BUFFER, gridBuf); gl.bufferData(gl.ARRAY_BUFFER, G, gl.STATIC_DRAW);
     }
-    gl.enable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
+    var far = { tex: gl.createTexture(), depth: gl.createRenderbuffer(), fb: gl.createFramebuffer(), w: 0, h: 0 };
+    function hidden(w, h) {    // the picture of distances, at ordinary screen size
+      far.w = w; far.h = h; gl.bindTexture(gl.TEXTURE_2D, far.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (q) { gl.texParameteri(gl.TEXTURE_2D, q[0], q[1]); });
+      gl.bindRenderbuffer(gl.RENDERBUFFER, far.depth); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, far.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, far.tex, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, far.depth);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+    gl.depthFunc(gl.LEQUAL); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
 
     var HOME = 0.41;   // the angle chosen with tests/angle: turn 0.41, up 0.18, distance 15, size 1.01, x -0.04
     var W = 0, H = 0, ss = 1, scale = 1, shift = [0, 0], form = 0, goal = 0, yaw = HOME, turn = yaw, vel = 0, tilt = 0.18, drag = null, touched = false,
@@ -142,23 +152,23 @@
     function size() {
       var r = stage.getBoundingClientRect(); ss = light ? 1 : 2;   // drawn at double size: smooth on ordinary screens, exact on sharp ones; normal size where that is too slow
       W = Math.max(1, Math.round(r.width * ss)); H = Math.max(1, Math.round(r.height * ss));
-      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); }
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; hidden(Math.ceil(W / ss), Math.ceil(H / ss)); }
       var wide = r.width > 900;    // beside the words on wide screens, centred on small ones
       scale = 1.01 * Math.min(W * (wide ? 0.62 : 0.96) / 14.2, H / (wide ? 8.6 : 7.6)); shift = [wide ? W * 0.192 : W * 0.045, wide ? -H * 0.02 : H * 0.035];
       if (wide) grid(W * 0.192, 0, W * 0.56, H * 0.66); else grid(0, H * 0.06, W * 0.9, H * 0.7);
       liquid(); wake();
     }
-    // the cursor stirs a small sheet of liquid (a coarse grid of currents); the dots ride those currents, each on its own
-    // spring, so they always come home. Nearest the cursor they also part a little. Nothing can travel further than CAP.
+    // the cursor stirs a small sheet of liquid (a coarse grid of currents); the dots lean with those currents and part around
+    // the cursor itself. Every dot has the same firm spring, set so it glides to its place and stops there without swinging past.
     var FW = 0, FH = 0, CELL = 1, FU, FV, F2, F3, PR, DV, stir = 0;
     function liquid() { CELL = 26 * ss; FW = Math.ceil(W / CELL) + 3; FH = Math.ceil(H / CELL) + 3; var n = FW * FH; FU = new Float32Array(n); FV = new Float32Array(n); F2 = new Float32Array(n); F3 = new Float32Array(n); PR = new Float32Array(n); DV = new Float32Array(n); stir = 0; }
     function look(A, x, y) { x = x < 0 ? 0 : x > FW - 1.01 ? FW - 1.01 : x; y = y < 0 ? 0 : y > FH - 1.01 ? FH - 1.01 : y; var i = x | 0, j = y | 0, k = j * FW + i; x -= i; y -= j;
       return (A[k] * (1 - x) + A[k + 1] * x) * (1 - y) + (A[k + FW] * (1 - x) + A[k + FW + 1] * x) * y; }
     function flow(dt) {
-      var i, j, k, n, t, fade = Math.exp(-2.6 * dt), top = 0;
+      var i, j, k, n, t, fade = Math.exp(-5 * dt), top = 0;
       if (cur && cur.on) {   // the whole stroke since the last frame, so a fast swipe leaves no gaps
-        var ax = (cur.px + W / 2) / CELL + 1, ay = (cur.py + H / 2) / CELL + 1, bx = (cur.x + W / 2) / CELL + 1, by = (cur.y + H / 2) / CELL + 1, sx = bx - ax, sy = by - ay, ll = sx * sx + sy * sy;
-        var vx = (cur.x - cur.px) / dt, vy = (cur.y - cur.py) / dt, sp = Math.hypot(vx, vy), lim = 1500 * ss; if (sp > lim) { vx *= lim / sp; vy *= lim / sp; }
+        var ax = (cur.px + W / 2) / CELL + 1, ay = (cur.py + H / 2) / CELL + 1, bx = (cur.sx + W / 2) / CELL + 1, by = (cur.sy + H / 2) / CELL + 1, sx = bx - ax, sy = by - ay, ll = sx * sx + sy * sy;
+        var vx = (cur.sx - cur.px) / dt, vy = (cur.sy - cur.py) / dt, sp = Math.hypot(vx, vy), lim = 1500 * ss; if (sp > lim) { vx *= lim / sp; vy *= lim / sp; }
         if (sp > 4) { for (j = 0, k = 0; j < FH; j++) for (i = 0; i < FW; i++, k++) {
           t = ll ? ((i - ax) * sx + (j - ay) * sy) / ll : 0; t = t < 0 ? 0 : t > 1 ? 1 : t; var ex = i - ax - sx * t, ey = j - ay - sy * t, w = Math.exp(-(ex * ex + ey * ey) / 2.6) * 0.75;
           if (w > 0.01) { FU[k] += (vx - FU[k]) * w; FV[k] += (vy - FV[k]) * w; } } stir = 1; }
@@ -171,39 +181,40 @@
       t = FU; FU = F2; F2 = t; t = FV; FV = F3; F3 = t; if (top < 3) { FU.fill(0); FV.fill(0); PR.fill(0); stir = 0; }
     }
     function push(dt) {
-      amp += ((cur && cur.on ? 1 : 0) - amp) * Math.min(1, dt * 12); flow(dt); if (cur) { cur.px = cur.x; cur.py = cur.y; }
+      amp += ((cur && cur.on ? 1 : 0) - amp) * (1 - Math.exp(-dt * 10));
+      if (cur) { var e = 1 - Math.exp(-dt * 26); cur.px = cur.sx; cur.py = cur.sy; cur.sx += (cur.x - cur.sx) * e; cur.sy += (cur.y - cur.sy) * e; }   // mouse reports come unevenly; this evens them out
+      flow(dt);
       if (!moving && !stir && amp < 0.01) return;
-      var R = Math.min(64, stage.clientWidth * 0.11) * ss, PART = R * 0.24 * amp, CAP = 46 * ss, cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt), most = 0, x = cur ? cur.x : 1e6, y = cur ? cur.y : 1e6;
+      var R = Math.min(86, stage.clientWidth * 0.15) * ss, PART = R * 0.36 * amp, CAP = 60 * ss, K = 120, F = 2 * Math.sqrt(K), LEAN = 0.022, cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt), most = 0, x = cur ? cur.sx : 1e6, y = cur ? cur.sy : 1e6;
       for (var i = 0, a = 0, b = 0, g = 0; i < N; i++, a += 10, b += 2, g += 4) {
         var t = form * 1.5 - G[g + 2] * 0.5; t = t < 0 ? 0 : t > 1 ? 1 : t; t = t * t * t * (t * (t * 6 - 15) + 10);
         var px = P[a] + 0.6, py = P[a + 1] - 1.75, pz = P[a + 2], qx = px * cy + pz * sy, qz = pz * cy - px * sy, z = py * st + qz * ct, d = 15 / (15 - z) * scale;
-        var hx = G[g] + (qx * d + shift[0] - G[g]) * t, hy = G[g + 1] + ((py * ct - qz * st) * d + shift[1] - G[g + 1]) * t, dx = hx - x, dy = hy - y, l = dx * dx + dy * dy, tx = 0, ty = 0, ux = 0, uy = 0, r = G[g + 3], ox = O[b], oy = O[b + 1];
-        if (stir) { ux = (hx + ox + W / 2) / CELL + 1; uy = (hy + oy + H / 2) / CELL + 1; t = look(FU, ux, uy); uy = look(FV, ux, uy); ux = t; }
+        var hx = G[g] + (qx * d + shift[0] - G[g]) * t, hy = G[g + 1] + ((py * ct - qz * st) * d + shift[1] - G[g + 1]) * t, dx = hx - x, dy = hy - y, l = dx * dx + dy * dy, tx = 0, ty = 0, ux, uy, ox = O[b], oy = O[b + 1];
         if (l < R * R && PART > 0.01) { l = Math.sqrt(l) || 1; var h = 1 - l / R; h = h * h * (3 - 2 * h) * PART; tx = dx / l * h; ty = dy / l * h; }
-        if (!tx && !ty && !ox && !oy && Math.abs(ux) + Math.abs(uy) < 2) continue;
-        var K = 62 + r * 26, F = 9.5 + r * 2.5, A = 3.5 + r * 1.4;   // every dot is a little different, so they flow rather than march
-        V[b] += (ux * A + (tx - ox) * K - V[b] * F) * dt; V[b + 1] += (uy * A + (ty - oy) * K - V[b + 1] * F) * dt; ox += V[b] * dt; oy += V[b + 1] * dt;
-        l = Math.sqrt(ox * ox + oy * oy); if (l > CAP * 0.5) { h = CAP * (0.5 + 0.5 * Math.tanh((l / CAP - 0.5) * 2)) / l; if (h < 1) { h = 1 - (1 - h) * Math.min(1, dt * 30); ox *= h; oy *= h; } }
+        if (stir) { ux = (hx + W / 2) / CELL + 1; uy = (hy + H / 2) / CELL + 1; tx += look(FU, ux, uy) * LEAN; ty += look(FV, ux, uy) * LEAN; }
+        if (!tx && !ty && !ox && !oy) continue;
+        l = Math.sqrt(tx * tx + ty * ty); if (l > 1) { h = CAP * Math.tanh(l / CAP) / l; tx *= h; ty *= h; }
+        V[b] += ((tx - ox) * K - V[b] * F) * dt; V[b + 1] += ((ty - oy) * K - V[b + 1] * F) * dt; ox += V[b] * dt; oy += V[b + 1] * dt;
         var big = Math.abs(ox) + Math.abs(oy) + (Math.abs(V[b]) + Math.abs(V[b + 1])) * 0.1; if (big < 0.05 && !tx && !ty) { ox = oy = V[b] = V[b + 1] = 0; } else if (big > most) most = big;
         O[b] = ox; O[b + 1] = oy;
       }
       moving = most > 0; gl.bindBuffer(gl.ARRAY_BUFFER, offBuf); gl.bufferData(gl.ARRAY_BUFFER, O, gl.DYNAMIC_DRAW);
     }
     function frame(now) {
-      raf = 0; if (!light && (slow = Math.max(0, slow + (now - last > 34 ? 1 : -1))) > 24) { light = true; cur = null; O.fill(0); V.fill(0); size(); cancelAnimationFrame(raf); raf = 0; }
+      raf = 0; if (!light && (slow = Math.max(0, slow + (now - last > 34 ? 1 : -1))) > 24) { light = true; for (var i = 0; i < N * 2; i++) { O[i] /= 2; V[i] /= 2; } if (cur) ['x', 'y', 'sx', 'sy', 'px', 'py'].forEach(function (k) { cur[k] /= 2; }); size(); cancelAnimationFrame(raf); raf = 0; }
       var dt = Math.min(0.033, (now - last) / 1000 || 0.016); last = now; clock += dt;
       if (form !== goal) { var step = dt / (goal ? 2.8 : 2.2); form = goal > form ? Math.min(goal, form + step) : Math.max(goal, form - step); }
       if (!drag) { turn += vel * dt; vel *= Math.pow(0.04, dt); if (!touched && !calm.matches) turn = HOME + Math.sin(clock * 0.32) * 0.05; }
       turn = Math.max(MIN, Math.min(MAX, turn)); yaw += (turn - yaw) * Math.min(1, dt * 9);
       push(dt);
-      gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      if (form > 0.6) {   // the walls go into the depth check only; not one pixel of them is painted
+      if (form > 0.6) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, far.fb); gl.viewport(0, 0, far.w, far.h); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         use(pb, [[wallBuf, 4, [['b', 4, 0]]]]); gl.uniform1f(B.yaw, yaw); gl.uniform1f(B.tilt, tilt); gl.uniform1f(B.scale, scale); gl.uniform2f(B.res, W, H); gl.uniform2f(B.shift, shift[0], shift[1]);
-        gl.colorMask(false, false, false, false); gl.drawArrays(gl.TRIANGLES, 0, walls.length / 4); gl.colorMask(true, true, true, true);
+        gl.drawArrays(gl.TRIANGLES, 0, walls.length / 4); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       }
-      gl.depthMask(false);
+      gl.viewport(0, 0, W, H); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       use(pr, [[dotBuf, 10, [['p', 3, 0], ['n', 2, 3], ['c', 3, 5], ['s', 2, 8]]], [gridBuf, 4, [['g', 4, 0]]], [offBuf, 2, [['o', 2, 0]]]]);
-      gl.uniform1f(U.form, form); gl.uniform1f(U.time, clock); gl.uniform1f(U.yaw, yaw); gl.uniform1f(U.tilt, tilt); gl.uniform1f(U.ss, ss); gl.uniform1f(U.space, space);
+      gl.uniform1i(U.hide, 0); gl.uniform1f(U.form, form); gl.uniform1f(U.time, clock); gl.uniform1f(U.yaw, yaw); gl.uniform1f(U.tilt, tilt); gl.uniform1f(U.ss, ss); gl.uniform1f(U.space, space);
       gl.uniform1f(U.scale, scale); gl.uniform1f(U.calm, calm.matches ? 1 : 0); gl.uniform2f(U.res, W, H); gl.uniform2f(U.shift, shift[0], shift[1]);
       gl.drawArrays(gl.POINTS, 0, N);
       if (seenNow && (!calm.matches || form !== goal || moving || amp > 0.01 || drag || Math.abs(vel) > 0.01 || Math.abs(turn - yaw) > 0.001)) raf = requestAnimationFrame(frame);
@@ -213,7 +224,7 @@
     // cursor / finger
     box.addEventListener('pointermove', function (e) {
       var r = stage.getBoundingClientRect(), x = (e.clientX - r.left) * ss - W / 2, y = H / 2 - (e.clientY - r.top) * ss;
-      if (!cur || !cur.on) cur = { x: x, y: y, px: x, py: y, on: true }; else { cur.x = x; cur.y = y; }
+      if (!cur || !cur.on) cur = { x: x, y: y, sx: x, sy: y, px: x, py: y, on: true }; else { cur.x = x; cur.y = y; }
       if (drag) { var dx = (e.clientX - drag.x) / stage.clientWidth * 3.4; turn = drag.turn + dx; vel = (e.clientX - drag.px) / stage.clientWidth * 90; drag.px = e.clientX; }
       wake();
     });
