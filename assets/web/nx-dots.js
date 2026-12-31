@@ -7,12 +7,13 @@
    double size on ordinary screens, so rows of dots do not shimmer into lines.
 
    The shape is modelled by hand from the school's own photos (building-day, building-round, exterior-dusk). Those show
-   the front only, so turning stops before the back would come into view.
+   the front and the round end; the back carries the same floors, bands and windows on round the outline. It turns all
+   the way round, and where the cursor parts the dots the far side of the building shows dimly through the gap.
    Without WebGL or JavaScript the section shows the dusk photo instead. */
 (function () {
   var box = document.querySelector('.nx-dots'); if (!box) return;
   var stage = box.querySelector('.nx-dots-stage'), calm = matchMedia('(prefers-reduced-motion: reduce)');
-  var N = 20000, space = 0.0547;
+  var N = 20000, space = 0.0746;
 
   function fallback() { box.classList.add('nx-dots-off'); }
 
@@ -39,8 +40,7 @@
     }
     return out;
   }
-  var FL = [1.2, 2.25, 3.3, 4.35], MIN = -0.05, MAX = 0.95;   // floor heights; how far it turns (stops where the photos stop)
-  function seen(q) { for (var y = MIN - 0.1; y < MAX + 0.15; y += 0.1) if (-q[2] * Math.sin(y) + q[3] * Math.cos(y) > -0.1) return true; return false; }
+  var FL = [1.2, 2.25, 3.3, 4.35], LOW = 0.02, HIGH = 0.62;   // floor heights; how low and how high it can be looked at from
   function roof(count) {   // pairs: a point on the roof edge and the middle of the roof behind it
     var o = outline(-0.1, count); return o.map(function (a) { var b = null; o.forEach(function (q) { if (a[3] * q[3] < 0 && (!b || Math.abs(q[0] - a[0]) < Math.abs(b[0] - a[0]))) b = q; }); return [a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }); }
   function soft(x) { var i = Math.floor(x), t = x - i; t = t * t * (3 - 2 * t); function h(n) { n = Math.sin(n * 127.1) * 43758.5; return n - Math.floor(n); } return h(i) + (h(i + 1) - h(i)) * t; }
@@ -51,27 +51,32 @@
     var D = [], WHITE = [1, 0.985, 0.955], WARM = [1, 0.74, 0.3], CREAM = [1, 0.9, 0.7], BLUE = [0.36, 0.62, 0.92], f, y, k;
     function row(off, y, step, shift, look) {   // one row round the building; the same share of the way round lines up on every floor
       var o = line(off), n = Math.round(LEN / step);
-      for (var i = 0; i < n; i++) { var u = (i + shift) / n, q = o[Math.floor(u * o.length) % o.length]; if (q[4] === undefined) q[4] = seen(q); if (!q[4]) continue;
+      for (var i = 0; i < n; i++) { var u = (i + shift) / n, q = o[Math.floor(u * o.length) % o.length];
         var l = look(u * LEN, q); if (l) D.push([q[0], y, q[1], q[2], q[3], l[0][0] * l[2], l[0][1] * l[2], l[0][2] * l[2], l[1], l[3] || 0]); } }
-    // white balcony bands, lit from the front left
-    for (f = 0; f < 4; f++) for (k = 0; k < 4; k++) row(0.34, FL[f] + 0.01 + k * 0.062, sp, (k % 2) * 0.5, function (u, q) { return [WHITE, 1, 0.5 + 0.5 * Math.max(0, -q[2] * 0.42 + q[3] * 0.9) - (3 - k) * 0.05]; });
+    // white balcony bands, lit from the front left, and a little less from behind
+    for (f = 0; f < 4; f++) for (k = 0; k < 4; k++) row(0.34, FL[f] + 0.01 + k * 0.062, sp, (k % 2) * 0.5, function (u, q) { return [WHITE, 1, 0.5 + 0.5 * Math.max(0, -q[2] * 0.42 + q[3] * 0.9, (q[2] * 0.5 - q[3] * 0.85) * 0.8) - (3 - k) * 0.05]; });
     // windows: panes with a gap at every frame, lit rooms below and evening sky on the top floor, as in the dusk photo
     for (f = 0; f < 4; f++) {
-      var y0 = f ? FL[f - 1] + 0.3 : 0.05, y1 = FL[f] - 0.05, rows = Math.round((y1 - y0) / (sp * 1.12)), off = f ? 0 : -0.3;
-      for (k = 0; k <= rows; k++) { (function (v) { row(off, y0 + (y1 - y0) * v, sp * 1.12, 0, function (u) {
+      var y0 = f ? FL[f - 1] + 0.3 : 0.05, y1 = FL[f] - 0.05, rows = Math.round((y1 - y0) / (sp * 1.2)), off = f ? 0 : -0.3;
+      for (k = 0; k <= rows; k++) { (function (v) { row(off, y0 + (y1 - y0) * v, sp * 1.2, 0, function (u) {
         var pane = u / 0.56, edge = pane - Math.floor(pane); if (edge < 0.13) return null;
         var room = soft(Math.floor(pane) * 0.37 + f * 9.7), lit = f === 3 ? 0.42 + 0.42 * v + room * 0.2 : 0.4 + 0.42 * v * v + 0.42 * room;
         return [f === 3 ? BLUE : mix3(WARM, CREAM, soft(pane * 0.21 + f * 5)), 0.9, lit, f === 3 ? 0.2 : 0.6]; }); })(k / rows); }
     }
     // round white columns under the first floor
-    var col = line(0.12), at = 0; for (var c = 0; c < 15; c++) { var q = col[Math.floor(c / 15 * col.length)]; if (q[4] === undefined) q[4] = seen(q); if (!q[4]) continue;
+    var col = line(0.12), at = 0; for (var c = 0; c < 15; c++) { var q = col[Math.floor(c / 15 * col.length)]; 
       for (k = 0; k * sp < 1.17; k++) for (var a = 0; a < 5; a++) { var g = Math.atan2(q[3], q[2]) + (a - 2) * 0.62; D.push([q[0] + Math.cos(g) * 0.12, 0.03 + k * sp, q[1] + Math.sin(g) * 0.12, q[2], q[3], 0.8, 0.79, 0.765, 0.9, 0]); } }
-    // the roof (no handrails: one row of dots in mid-air reads as a stray line)
-    var R = roof(Math.round(LEN / (sp * 2))); for (k = 1; k < 6; k++) R.forEach(function (p) { var h = k / 6; D.push([p[0] + (p[2] - p[0]) * h, 4.57, p[1] + (p[3] - p[1]) * h, 0, 0, 0.42, 0.44, 0.47, 0.7, 0]); });
+    // the floor of each balcony, seen from above
+    for (f = 0; f < 3; f++) row(0.17, FL[f] + 0.215, sp * 1.5, 0.25, function () { return [WHITE, 0.8, 0.42]; });
+    // the roof: even rows inside the outline (no handrails: one row of dots in mid-air reads as a stray line)
+    var edge2 = outline(0.22, 160), step = sp * 2.1, odd = 0;
+    for (var z = -2.6; z < 3; z += step, odd ^= 1) for (var x = -7 + odd * step / 2; x < 7; x += step) {
+      var inside = false; for (k = 0; k < 160; k++) { var e = edge2[k], h = edge2[(k + 1) % 160]; if ((e[1] > z) !== (h[1] > z) && x < (h[0] - e[0]) * (z - e[1]) / (h[1] - e[1]) + e[0]) inside = !inside; }
+      if (inside) D.push([x, 4.57, z, 0, 0, 0.46, 0.5, 0.56, 0.85, 0]); }
     return D;
   }
-  function build() {    // 0.0547 is the finest even spacing with at least 20,000 dots, worked out once; the search only runs if the shape is changed
-    var sp = 0.0547, D = dots(sp); while (D.length < N) D = dots(sp *= 0.995); while (D.length > N * 1.01) D = dots(sp *= 1.002);
+  function build() {    // the number above is the finest even spacing with at least 20,000 dots, worked out once; the search only runs if the shape is changed
+    var sp = space, D = dots(sp); while (D.length < N) D = dots(sp *= 0.995); while (D.length > N * 1.01) D = dots(sp *= 1.002);
     if (D.length < N) D = dots(sp /= 1.002);
     var A = new Float32Array(N * 10); for (var i = 0; i < N; i++) A.set(D[i], i * 10); space = sp; return A;
   }
@@ -91,19 +96,21 @@
   var CAM = 'uniform float yaw,tilt,scale;uniform vec2 res,shift;const float C=15.;'
     + 'vec3 turn(vec3 p){float cy=cos(yaw),sy=sin(yaw),cx=cos(tilt),sx=sin(tilt);vec3 q=p-vec3(-.6,1.75,0.);q=vec3(q.x*cy+q.z*sy,q.y,-q.x*sy+q.z*cy);return vec3(q.x,q.y*cx-q.z*sx,q.y*sx+q.z*cx);}'
     + 'float far(float z){return clamp((C-z)/40.,0.,1.);}';
-  var VS = 'precision highp float;attribute vec3 p;attribute vec2 n;attribute vec3 c;attribute vec2 s;attribute vec4 g;attribute vec2 o;' + CAM
-    + 'uniform float form,time,ss,calm,space;uniform sampler2D hide;varying vec4 col;varying float glow;'
+  var VS = '#define FARSIDE .62\nprecision highp float;attribute vec3 p;attribute vec2 n;attribute vec3 c;attribute vec2 s;attribute vec4 g;attribute vec2 o;' + CAM
+    + 'uniform float form,time,ss,calm,space;uniform sampler2D hide;uniform vec4 gap;uniform float back;varying vec4 col;varying float glow;'
     + 'float clear(vec2 u,float z){return step(z-.002,dot(texture2D(hide,u).rgb,vec3(1.,1./255.,1./65025.)));}'
     + 'void main(){'
     + 'float t=clamp(form*1.5-g.z*.5,0.,1.);t=t*t*t*(t*(t*6.-15.)+10.);vec3 q=turn(p);'    // each dot leaves at its own moment
     + 'float d=C/(C-q.z);vec2 m=q.xy*d*scale+shift;'
-    + 'float solid=step(.01,dot(n,n)),face=mix(1.,smoothstep(-.04,.2,-n.x*sin(yaw)+n.y*cos(yaw)),solid);'
+    + 'vec3 w3=vec3(n.x*cos(yaw)+n.y*sin(yaw),0.,-n.x*sin(yaw)+n.y*cos(yaw));w3=vec3(w3.x,-w3.z*sin(tilt),w3.z*cos(tilt));'
+    + 'float turned=dot(w3,normalize(vec3(-q.xy,C-q.z))),face=mix(1.,smoothstep(-.04,.2,turned),step(.01,dot(n,n)));'   // 1 facing us, 0 facing away
     + 'vec2 mv=mix(g.xy,m,calm>.5?step(.5,t):t);'
     + 'float w=g.w*6.283;mv+=sin(t*3.14159)*(1.-calm)*vec2(cos(w),sin(w))*(4.+g.w*16.)*ss;'   // a slight drift on the way, never a burst
     + 'vec2 u=m/res+.5,e=vec2(1.2*ss)/res;float z=far(q.z),see=(clear(u,z)*2.+clear(u+vec2(e.x,0.),z)+clear(u-vec2(e.x,0.),z)+clear(u+vec2(0.,e.y),z)+clear(u-vec2(0.,e.y),z))/6.;'
     + 'mv+=o;float hot=min(1.,length(o)/(14.*ss));'
     + 'vec3 lit=c*mix(1.,.93+.07*sin(time*.9+g.w*40.),step(.2,s.y)*(1.-calm));'
     + 'col=vec4(mix(vec3(.55,.61,.68),lit*(1.+hot*.25),t),mix(.8,face,t)*(calm>.5?abs(t*2.-1.):1.)*mix(1.,see,smoothstep(.9,1.,t)));glow=s.y*t*.5;'
+    + 'if(back>.5){float far2=1.-smoothstep(gap.z*.4,gap.z*.85,distance(m,gap.xy));col=vec4(c*vec3(.62,.72,.9),step(turned,0.)*step(.01,dot(n,n))*smoothstep(.9,1.,t)*far2*gap.w*FARSIDE);glow=0.;mv=m;}'   // the far side, seen through the gap
     + 'gl_PointSize=max(1.5,mix(1.7*ss,s.x*space*scale*d*.8,t))*1.25;'
     + 'gl_Position=vec4(mv/(res*.5),0.,1.);}';
   var FS = 'precision mediump float;varying vec4 col;varying float glow;void main(){float r=length(gl_PointCoord-.5)*2.;'
@@ -121,7 +128,7 @@
     cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', stage.getAttribute('data-label') || '');
     stage.appendChild(cv);
 
-    var U = {}, B = {}; ['form', 'time', 'yaw', 'tilt', 'ss', 'scale', 'calm', 'res', 'shift', 'space', 'hide'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+    var U = {}, B = {}; ['form', 'time', 'yaw', 'tilt', 'ss', 'scale', 'calm', 'res', 'shift', 'space', 'hide', 'gap', 'back'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
     ['yaw', 'tilt', 'scale', 'res', 'shift'].forEach(function (k) { B[k] = gl.getUniformLocation(pb, k); });
     function store(data) { var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return b; }
     var P = build(), dotBuf = store(P), walls = body(), wallBuf = store(walls), G = new Float32Array(N * 4), O = new Float32Array(N * 2), V = new Float32Array(N * 2), offBuf = store(O);
@@ -147,14 +154,14 @@
     gl.depthFunc(gl.LEQUAL); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
 
     var HOME = 0.41;   // the angle chosen with tests/angle: turn 0.41, up 0.18, distance 15, size 1.01, x -0.04
-    var W = 0, H = 0, ss = 1, scale = 1, shift = [0, 0], form = 0, goal = 0, yaw = HOME, turn = yaw, vel = 0, tilt = 0.18, drag = null, touched = false,
+    var W = 0, H = 0, ss = 1, fit = 1, scale = 1, up = 0.18, shift = [0, 0], spot = [0, 0], form = 0, goal = 0, yaw = HOME, turn = yaw, vel = 0, tilt = 0.18, drag = null, touched = false,
       cur = null, amp = 0, moving = false, last = 0, seenNow = false, raf = 0, clock = 0, played = false, light = false, slow = 0;
     function size() {
       var r = stage.getBoundingClientRect(); ss = light ? 1 : 2;   // drawn at double size: smooth on ordinary screens, exact on sharp ones; normal size where that is too slow
       W = Math.max(1, Math.round(r.width * ss)); H = Math.max(1, Math.round(r.height * ss));
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; hidden(Math.ceil(W / ss), Math.ceil(H / ss)); }
       var wide = r.width > 900;    // beside the words on wide screens, centred on small ones
-      scale = 1.01 * Math.min(W * (wide ? 0.62 : 0.96) / 14.2, H / (wide ? 8.6 : 7.6)); shift = [wide ? W * 0.192 : W * 0.045, wide ? -H * 0.02 : H * 0.035];
+      fit = 1.01 * Math.min(W * (wide ? 0.62 : 0.96) / 14.2, H / (wide ? 8.6 : 7.6)); spot = [wide ? W * 0.192 : W * 0.045, wide ? -H * 0.02 : H * 0.035];
       if (wide) grid(W * 0.192, 0, W * 0.56, H * 0.66); else grid(0, H * 0.06, W * 0.9, H * 0.7);
       liquid(); wake();
     }
@@ -181,23 +188,25 @@
       for (j = 0, k = 0; j < FH; j++) for (i = 0; i < FW; i++, k++) { var qx = i - FU[k] * dt / CELL, qy = j - FV[k] * dt / CELL; F2[k] = look(FU, qx, qy) * fade; F3[k] = look(FV, qx, qy) * fade; t = Math.abs(F2[k]) + Math.abs(F3[k]); if (t > top) top = t; }
       t = FU; FU = F2; F2 = t; t = FV; FV = F3; F3 = t; if (top < 3) { FU.fill(0); FV.fill(0); PR.fill(0); stir = 0; }
     }
+    function gapR() { return Math.min(86, stage.clientWidth * 0.15) * ss; }
     function push(dt) {
       amp += ((cur && cur.on ? 1 : 0) - amp) * (1 - Math.exp(-dt * 10));
       if (cur) { var e = 1 - Math.exp(-dt * 26); cur.px = cur.sx; cur.py = cur.sy; cur.sx += (cur.x - cur.sx) * e; cur.sy += (cur.y - cur.sy) * e; }   // mouse reports come unevenly; this evens them out
       flow(dt);
       if (!moving && !stir && amp < 0.01) return;
-      var R = Math.min(86, stage.clientWidth * 0.15) * ss, PART = R * 0.36 * amp, CAP = 60 * ss, LEAN = 0.022, U1 = 0.024 / ss, U2 = 0.041 / ss, WIDE = R * R * 1.7, NEAR = 324 * ss * ss, cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt), most = 0, x = cur ? cur.sx : 1e6, y = cur ? cur.sy : 1e6;
+      var R = gapR(), PART = R * 0.36 * amp, CAP = 60 * ss, LEAN = 0.022, U1 = 0.024 / ss, U2 = 0.041 / ss, WIDE = R * R * 1.7, NEAR = 324 * ss * ss, cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt), most = 0, x = cur ? cur.sx : 1e6, y = cur ? cur.sy : 1e6;
       for (var i = 0, a = 0, b = 0, g = 0; i < N; i++, a += 10, b += 2, g += 4) {
         var t = form * 1.5 - G[g + 2] * 0.5; t = t < 0 ? 0 : t > 1 ? 1 : t; t = t * t * t * (t * (t * 6 - 15) + 10);
         var px = P[a] + 0.6, py = P[a + 1] - 1.75, pz = P[a + 2], qx = px * cy + pz * sy, qz = pz * cy - px * sy, z = py * st + qz * ct, d = 15 / (15 - z) * scale;
         var hx = G[g] + (qx * d + shift[0] - G[g]) * t, hy = G[g + 1] + ((py * ct - qz * st) * d + shift[1] - G[g + 1]) * t, dx = hx - x, dy = hy - y, l = dx * dx + dy * dy, tx = 0, ty = 0, ux, uy, ox = O[b], oy = O[b + 1];
         var r = G[g + 3], r2 = r * 7.13 % 1, h = Math.min(1, (ox * ox + oy * oy) / NEAR), K = 110 + (45 + 135 * r2 * r2 - 110) * h, F = 2 * Math.sqrt(K), c = l / (WIDE * 2.6);   // K: how quickly this dot answers; dots that have barely moved all answer alike, so the rest of the school stays neat
-        if (l < WIDE && PART > 0.01) {
+        var away = t > 0.95 && P[a + 3] * P[a + 3] + P[a + 4] * P[a + 4] > 0.01 && -qx * (P[a + 3] * cy + P[a + 4] * sy) + (P[a + 4] * cy - P[a + 3] * sy) * (15 * ct - qz) < 0;   // on the far side: stays put, so it can be seen through the gap
+        if (!away && l < WIDE && PART > 0.01) {
           var n1 = Math.sin(hx * U1 + hy * U2) * 0.6 + Math.sin(hy * U1 * 1.7 - hx * U2 * 0.8) * 0.4;   // smooth unevenness that belongs to the place, so a resting cursor stays still
           l = Math.sqrt(l) || 1; h = 1 - l / (R * (1 + n1 * 0.28));
           if (h > 0) { h = h * h * (3 - 2 * h) * PART * (0.65 + r * 0.7 + (r > 0.92 ? 0.55 : 0)); var curl = n1 * 0.55 + (r2 - 0.5) * 0.5; tx = (dx - dy * curl) / l * h; ty = (dy + dx * curl) / l * h; }
         }
-        if (stir) { ux = (hx + W / 2) / CELL + 1; uy = (hy + H / 2) / CELL + 1; h = LEAN / (1 + c * c); tx += look(FU, ux, uy) * h; ty += look(FV, ux, uy) * h; }
+        if (stir && !away) { ux = (hx + W / 2) / CELL + 1; uy = (hy + H / 2) / CELL + 1; h = LEAN / (1 + c * c); tx += look(FU, ux, uy) * h; ty += look(FV, ux, uy) * h; }
         if (!tx && !ty && !ox && !oy) continue;
         l = Math.sqrt(tx * tx + ty * ty); if (l > 1) { h = CAP * Math.tanh(l / CAP) / l; tx *= h; ty *= h; }
         V[b] += ((tx - ox) * K - V[b] * F) * dt; V[b + 1] += ((ty - oy) * K - V[b + 1] * F) * dt; ox += V[b] * dt; oy += V[b + 1] * dt;
@@ -206,12 +215,20 @@
       }
       moving = most > 0; gl.bindBuffer(gl.ARRAY_BUFFER, offBuf); gl.bufferData(gl.ARRAY_BUFFER, O, gl.DYNAMIC_DRAW);
     }
+    var RIM = outline(0.34, 48), homeBox = null;
+    function span(y, up) {   // the space the building takes up at this angle, before scaling: middle x, middle y, width, height
+      var c = Math.cos(y), n = Math.sin(y), ct = Math.cos(up), st = Math.sin(up), x0 = 99, x1 = -99, y0 = 99, y1 = -99;
+      RIM.forEach(function (p) { for (var h = -1.75; h < 3; h += 4.57) { var px = p[0] + 0.6, qx = px * c + p[1] * n, qz = p[1] * c - px * n, d = 15 / (15 - h * st - qz * ct), a = qx * d, b = (h * ct - qz * st) * d; if (a < x0) x0 = a; if (a > x1) x1 = a; if (b < y0) y0 = b; if (b > y1) y1 = b; } });
+      return [(x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0];
+    }
     function frame(now) {
       raf = 0; if (!light && (slow = Math.max(0, slow + (now - last > 34 ? 1 : -1))) > 24) { light = true; for (var i = 0; i < N * 2; i++) { O[i] /= 2; V[i] /= 2; } if (cur) ['x', 'y', 'sx', 'sy', 'px', 'py'].forEach(function (k) { cur[k] /= 2; }); size(); cancelAnimationFrame(raf); raf = 0; }
       var dt = Math.min(0.033, (now - last) / 1000 || 0.016); last = now; clock += dt;
       if (form !== goal) { var step = dt / (goal ? 2.8 : 2.2); form = goal > form ? Math.min(goal, form + step) : Math.max(goal, form - step); }
       if (!drag) { turn += vel * dt; vel *= Math.pow(0.04, dt); if (!touched && !calm.matches) turn = HOME + Math.sin(clock * 0.32) * 0.05; }
-      turn = Math.max(MIN, Math.min(MAX, turn)); yaw += (turn - yaw) * Math.min(1, dt * 9);
+      yaw += (turn - yaw) * Math.min(1, dt * 9); tilt += (up - tilt) * Math.min(1, dt * 9);
+      var bx = span(yaw, tilt); homeBox = homeBox || span(HOME, 0.18); scale = fit * Math.min(1, homeBox[2] / bx[2], homeBox[3] * 1.12 / bx[3]);   // steps back when an end swings towards us, so it always fits
+      shift = [spot[0] + homeBox[0] * fit - bx[0] * scale, spot[1] + homeBox[1] * fit - bx[1] * scale];   // and stays in the same place on the page
       push(dt);
       if (form > 0.6) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, far.fb); gl.viewport(0, 0, far.w, far.h); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -222,8 +239,10 @@
       use(pr, [[dotBuf, 10, [['p', 3, 0], ['n', 2, 3], ['c', 3, 5], ['s', 2, 8]]], [gridBuf, 4, [['g', 4, 0]]], [offBuf, 2, [['o', 2, 0]]]]);
       gl.uniform1i(U.hide, 0); gl.uniform1f(U.form, form); gl.uniform1f(U.time, clock); gl.uniform1f(U.yaw, yaw); gl.uniform1f(U.tilt, tilt); gl.uniform1f(U.ss, ss); gl.uniform1f(U.space, space);
       gl.uniform1f(U.scale, scale); gl.uniform1f(U.calm, calm.matches ? 1 : 0); gl.uniform2f(U.res, W, H); gl.uniform2f(U.shift, shift[0], shift[1]);
-      gl.drawArrays(gl.POINTS, 0, N);
-      if (seenNow && (!calm.matches || form !== goal || moving || amp > 0.01 || drag || Math.abs(vel) > 0.01 || Math.abs(turn - yaw) > 0.001)) raf = requestAnimationFrame(frame);
+      gl.uniform4f(U.gap, cur ? cur.sx : 1e6, cur ? cur.sy : 1e6, gapR(), cur ? amp : 0);
+      if (cur && amp > 0.01 && form > 0.6) { gl.uniform1f(U.back, 1); gl.drawArrays(gl.POINTS, 0, N); }   // far side first, then the near side over it
+      gl.uniform1f(U.back, 0); gl.drawArrays(gl.POINTS, 0, N);
+      if (seenNow && (!calm.matches || form !== goal || moving || amp > 0.01 || drag || Math.abs(vel) > 0.01 || Math.abs(turn - yaw) > 0.001 || Math.abs(up - tilt) > 0.001)) raf = requestAnimationFrame(frame);
     }
     function wake() { if (seenNow && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
 
@@ -231,18 +250,19 @@
     box.addEventListener('pointermove', function (e) {
       var r = stage.getBoundingClientRect(), x = (e.clientX - r.left) * ss - W / 2, y = H / 2 - (e.clientY - r.top) * ss;
       if (!cur || !cur.on) cur = { x: x, y: y, sx: x, sy: y, px: x, py: y, on: true }; else { cur.x = x; cur.y = y; }
-      if (drag) { var dx = (e.clientX - drag.x) / stage.clientWidth * 3.4; turn = drag.turn + dx; vel = (e.clientX - drag.px) / stage.clientWidth * 90; drag.px = e.clientX; }
+      if (drag) { var dx = (e.clientX - drag.x) / stage.clientWidth * 3.4; turn = drag.turn + dx; up = Math.max(LOW, Math.min(HIGH, drag.up + (e.clientY - drag.y) / stage.clientHeight * 1.5)); vel = (e.clientX - drag.px) / stage.clientWidth * 90; drag.px = e.clientX; }
       wake();
     });
     ['pointerleave', 'pointercancel', 'pointerup'].forEach(function (k) { box.addEventListener(k, function (e) { if (cur && (k !== 'pointerup' || e.pointerType !== 'mouse')) cur.on = false; wake(); }); });
-    cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, px: e.clientX, turn: turn }; touched = true; vel = 0; cv.setPointerCapture(e.pointerId); box.classList.add('nx-dragging'); wake(); });
+    cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, px: e.clientX, turn: turn, up: up }; touched = true; vel = 0; cv.setPointerCapture(e.pointerId); box.classList.add('nx-dragging'); wake(); });
     ['pointerup', 'pointercancel'].forEach(function (k) { cv.addEventListener(k, function () { drag = null; box.classList.remove('nx-dragging'); wake(); }); });
 
     // buttons: grid or school, and turning without a mouse
     var pick = [].slice.call(box.querySelectorAll('[data-dots]'));
     function show(v) { goal = v; pick.forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-dots') === v)); }); box.classList.toggle('nx-formed', !!v); wake(); }
     pick.forEach(function (b) { b.addEventListener('click', function () { played = true; show(+b.getAttribute('data-dots')); }); });
-    [].forEach.call(box.querySelectorAll('[data-turn]'), function (b) { b.addEventListener('click', function () { touched = true; vel = 0; turn = Math.max(MIN, Math.min(MAX, turn + b.getAttribute('data-turn') * 0.35)); wake(); }); });
+    [].forEach.call(box.querySelectorAll('[data-turn]'), function (b) { b.addEventListener('click', function () { touched = true; vel = 0; turn += b.getAttribute('data-turn') * 0.45; wake(); }); });
+    [].forEach.call(box.querySelectorAll('[data-up]'), function (b) { b.addEventListener('click', function () { touched = true; up = Math.max(LOW, Math.min(HIGH, up + b.getAttribute('data-up') * 0.17)); wake(); }); });
     box.classList.add('nx-dots-on');
 
     addEventListener('resize', size);

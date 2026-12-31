@@ -514,6 +514,23 @@
   .nx-flip-bar input::-webkit-slider-runnable-track { height:52px; background:transparent; } .nx-flip-bar input::-moz-range-track { height:52px; background:transparent; }
   .nx-flip-bar input::-webkit-slider-thumb { -webkit-appearance:none; width:48px; height:52px; border:0; background:transparent; } .nx-flip-bar input::-moz-range-thumb { width:48px; height:52px; border:0; background:transparent; }
   .nx-flip-bar input:focus-visible { outline:3px solid var(--color-cyan-ink); outline-offset:2px; border-radius:99px; }
+  /* a regular classroom / NEXT, one picture over the other */
+  .nx-look { display:flex; flex-direction:column; gap:clamp(20px,2.4vw,32px); }
+  .nx-look-pic { --v:0.5; position:relative; height:clamp(320px,min(50vw,calc(100svh - 300px)),700px); overflow:hidden; container-type:inline-size; background:var(--color-gray-200); }
+  .nx-look-pic img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+  .nx-look-new { position:absolute; inset:0; clip-path:inset(0 0 0 calc(var(--v) * 100%)); }
+  .nx-look-pic i { position:absolute; top:0; bottom:0; left:-2px; width:4px; background:#fff; transform:translateX(calc(var(--v) * 100cqw)); will-change:transform; pointer-events:none; }
+  .nx-look-pic i svg { position:absolute; left:50%; top:50%; translate:-50% -50%; box-sizing:border-box; width:64px; height:64px; padding:0 13px; border-radius:50%; background:var(--color-charcoal); color:#fff; border:5px solid #fff; box-shadow:0 8px 22px rgba(45,50,54,0.35); transition:scale 0.3s cubic-bezier(0.2,0.7,0.3,1); }
+  .nx-look-pic:hover i svg { scale:1.08; }
+  .nx-look-pic input { position:absolute; z-index:2; top:0; left:-32px; width:calc(100% + 64px); height:100%; margin:0; -webkit-appearance:none; appearance:none; background:transparent; cursor:ew-resize; touch-action:pan-y; }
+  .nx-look-pic input[hidden] { display:none; }
+  .nx-look-pic input::-webkit-slider-runnable-track { height:100%; background:transparent; } .nx-look-pic input::-moz-range-track { height:100%; background:transparent; }
+  .nx-look-pic input::-webkit-slider-thumb { -webkit-appearance:none; width:64px; height:100%; border:0; background:transparent; } .nx-look-pic input::-moz-range-thumb { width:64px; height:100%; border:0; background:transparent; }
+  .nx-look-pic input:focus-visible { outline:none; } .nx-look-pic input:focus-visible + i svg { outline:3px solid var(--color-cyan-ink); outline-offset:3px; }
+  .nx-look-say { margin:0; display:grid; grid-template-columns:1fr 1fr; gap:clamp(18px,4vw,64px); font-family:var(--font-display); font-size:clamp(18px,2.3vw,34px); line-height:1.2; font-weight:800; color:var(--color-charcoal); text-wrap:balance; }
+  .nx-look-say span { display:block; } .nx-look-say span:last-child { text-align:right; } .nx-look-say span:first-child { color:var(--color-gray-700); } p.nx-look-say span:first-child { color:inherit; }
+  .nx-look-say small { display:block; margin-bottom:8px; font-family:var(--font-body); font-size:15px; font-weight:700; }
+  @media (max-width:700px) { .nx-look-pic { height:90vw; margin:0 calc(-1 * clamp(20px,4vw,32px)); } }
   .nx-flip .nx-split-rows { grid-template-columns:1fr; gap:4px; }
   .nx-flip .nx-split-hdr { display:block; position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
   .nx-flip .nx-split-row:not(.nx-split-hdr) { display:grid; background:#fff; }
@@ -775,6 +792,15 @@
 </div></div>
 </div>
 </section>
+<section data-screen-label="Classrooms" style="position:relative;background:#fff;padding:clamp(44px,5.5vw,80px) clamp(20px,4vw,32px);scroll-margin-top:76px;">
+<div style="position:relative;max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(28px,3.6vw,44px)">
+<div class="nx-look" data-nx-look><div class="nx-look-pic">
+  <img src="../assets/web/old-class-3.svg" alt="Drawing of a regular classroom: desks in rows, all facing the board" width="1600" height="900" loading="lazy">
+  <div class="nx-look-new"><picture style="display:contents"><source type="image/webp" srcSet="../assets/web/r/library-480.webp 480w, ../assets/web/r/library-800.webp 800w, ../assets/web/r/library-1200.webp 1200w, ../assets/web/r/library-1800.webp 1800w" sizes="(max-width: 760px) 100vw, 60vw"><img src="../assets/web/r/library-1200.jpg" srcSet="../assets/web/r/library-480.jpg 480w, ../assets/web/r/library-800.jpg 800w, ../assets/web/r/library-1200.jpg 1200w, ../assets/web/r/library-1800.jpg 1800w" sizes="(max-width: 760px) 100vw, 60vw" decoding="async" alt="The library at NEXT School, Mulund" width="1800" height="1140" loading="lazy"></picture></div>
+  <input type="range" min="0" max="100" value="50" step="any" aria-label="Slide between a regular classroom and NEXT School" hidden><i aria-hidden="true"><svg width="30" height="14" viewBox="0 0 30 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2L2 7l5 5M23 2l5 5-5 5"/></svg></i></div>
+  <h2 class="nx-look-say"><span><small>Regular school</small>Values obedience and compliance</span><span><small>NEXT School</small>Values 21st century skills like creativity, communication, collaboration</span></h2></div>
+</div>
+</section>
 <section class="nx-bloom" data-screen-label="Next step" style="background:var(--color-yellow);padding:clamp(64px,8vw,104px) clamp(20px,4vw,32px)">
   <div style="max-width:1320px;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:32px 64px;flex-wrap:wrap">
     <div style="display:flex;flex-direction:column;gap:18px;max-width:760px">
@@ -938,6 +964,7 @@
   if(C.componentDidMount) C.componentDidMount();
 })();
 </script>
+<script src="../assets/web/nx-more.js" defer></script>
 <script src="../assets/web/nx-forms.js" defer></script>
 <a class="nx-badge" href="https://www.nextschool.org" target="_blank" rel="noopener" style="position:fixed;left:16px;bottom:16px;z-index:90;display:flex;align-items:center;gap:8px;background:rgba(24,28,32,0.92);color:#fff;font-family:var(--font-sans);font-size:12px;font-weight:700;letter-spacing:0.02em;padding:10px 14px;border-radius:999px;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,0.25)"><span style="width:8px;height:8px;border-radius:50%;background:var(--color-yellow)"></span><span class="nx-badge-l">Design preview: not the official NEXT School website</span><span class="nx-badge-s">Preview · not the official site</span></a>
 <style>.nx-badge-s{display:none}@media (max-width:700px){.nx-badge-l{display:none}.nx-badge-s{display:inline}a.nx-badge{left:10px!important;bottom:10px!important;padding:7px 11px!important;font-size:11px!important;opacity:0.92}}</style>

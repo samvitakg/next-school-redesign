@@ -514,6 +514,23 @@
   .nx-flip-bar input::-webkit-slider-runnable-track { height:52px; background:transparent; } .nx-flip-bar input::-moz-range-track { height:52px; background:transparent; }
   .nx-flip-bar input::-webkit-slider-thumb { -webkit-appearance:none; width:48px; height:52px; border:0; background:transparent; } .nx-flip-bar input::-moz-range-thumb { width:48px; height:52px; border:0; background:transparent; }
   .nx-flip-bar input:focus-visible { outline:3px solid var(--color-cyan-ink); outline-offset:2px; border-radius:99px; }
+  /* a regular classroom / NEXT, one picture over the other */
+  .nx-look { display:flex; flex-direction:column; gap:clamp(20px,2.4vw,32px); }
+  .nx-look-pic { --v:0.5; position:relative; height:clamp(320px,min(50vw,calc(100svh - 300px)),700px); overflow:hidden; container-type:inline-size; background:var(--color-gray-200); }
+  .nx-look-pic img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+  .nx-look-new { position:absolute; inset:0; clip-path:inset(0 0 0 calc(var(--v) * 100%)); }
+  .nx-look-pic i { position:absolute; top:0; bottom:0; left:-2px; width:4px; background:#fff; transform:translateX(calc(var(--v) * 100cqw)); will-change:transform; pointer-events:none; }
+  .nx-look-pic i svg { position:absolute; left:50%; top:50%; translate:-50% -50%; box-sizing:border-box; width:64px; height:64px; padding:0 13px; border-radius:50%; background:var(--color-charcoal); color:#fff; border:5px solid #fff; box-shadow:0 8px 22px rgba(45,50,54,0.35); transition:scale 0.3s cubic-bezier(0.2,0.7,0.3,1); }
+  .nx-look-pic:hover i svg { scale:1.08; }
+  .nx-look-pic input { position:absolute; z-index:2; top:0; left:-32px; width:calc(100% + 64px); height:100%; margin:0; -webkit-appearance:none; appearance:none; background:transparent; cursor:ew-resize; touch-action:pan-y; }
+  .nx-look-pic input[hidden] { display:none; }
+  .nx-look-pic input::-webkit-slider-runnable-track { height:100%; background:transparent; } .nx-look-pic input::-moz-range-track { height:100%; background:transparent; }
+  .nx-look-pic input::-webkit-slider-thumb { -webkit-appearance:none; width:64px; height:100%; border:0; background:transparent; } .nx-look-pic input::-moz-range-thumb { width:64px; height:100%; border:0; background:transparent; }
+  .nx-look-pic input:focus-visible { outline:none; } .nx-look-pic input:focus-visible + i svg { outline:3px solid var(--color-cyan-ink); outline-offset:3px; }
+  .nx-look-say { margin:0; display:grid; grid-template-columns:1fr 1fr; gap:clamp(18px,4vw,64px); font-family:var(--font-display); font-size:clamp(18px,2.3vw,34px); line-height:1.2; font-weight:800; color:var(--color-charcoal); text-wrap:balance; }
+  .nx-look-say span { display:block; } .nx-look-say span:last-child { text-align:right; } .nx-look-say span:first-child { color:var(--color-gray-700); } p.nx-look-say span:first-child { color:inherit; }
+  .nx-look-say small { display:block; margin-bottom:8px; font-family:var(--font-body); font-size:15px; font-weight:700; }
+  @media (max-width:700px) { .nx-look-pic { height:90vw; margin:0 calc(-1 * clamp(20px,4vw,32px)); } }
   .nx-flip .nx-split-rows { grid-template-columns:1fr; gap:4px; }
   .nx-flip .nx-split-hdr { display:block; position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
   .nx-flip .nx-split-row:not(.nx-split-hdr) { display:grid; background:#fff; }
@@ -734,7 +751,7 @@
     <div class="nx-dots-sw" role="group" aria-label="What the dots show"><button type="button" data-dots="0" aria-pressed="true">20,000 hours</button><button type="button" data-dots="1" aria-pressed="false">NEXT School</button></div>
     <div class="nx-dots-film" role="button" tabIndex="0" data-on-click="play" data-video="A150aN4uCA4" data-list="0"><span class="nx-dots-play" aria-hidden="true"><svg width="1em" height="1em" viewBox="0 0 14 14" aria-hidden="true" style="display:block"><path d="M3 1.6v10.8a.8.8 0 0 0 1.2.7l8.6-5.4a.8.8 0 0 0 0-1.4L4.2.9A.8.8 0 0 0 3 1.6z" fill="currentColor"/></svg></span><span>Watch this 5 minute video to understand NEXT School’s radically different approach to education.</span></div>
   </div></div>
-  <div class="nx-dots-turn"><button type="button" data-turn="-1" aria-label="Turn left"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 7h-11M6 2.5L1.5 7 6 11.5"/></svg></button><span>Drag to turn</span><button type="button" data-turn="1" aria-label="Turn right"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"/></svg></button></div>
+  <div class="nx-dots-turn"><button type="button" data-turn="-1" aria-label="Turn left"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 7h-11M6 2.5L1.5 7 6 11.5"/></svg></button><button type="button" data-turn="1" aria-label="Turn right"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"/></svg></button><button type="button" data-up="1" aria-label="Look from higher up"><i style="display:grid;rotate:-90deg"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"/></svg></i></button><button type="button" data-up="-1" aria-label="Look from lower down"><i style="display:grid;rotate:90deg"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"/></svg></i></button><span>Drag to turn</span></div>
 </section>
 <section data-screen-label="The difference" style="position:relative;background:var(--color-gray-50);padding:clamp(44px,5.5vw,80px) clamp(20px,4vw,32px) clamp(8px,1vw,16px);scroll-margin-top:76px;">
 <div style="position:relative;max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(28px,3.6vw,44px)">

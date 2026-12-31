@@ -3,6 +3,7 @@
      [data-nx-find]  find your school: age + area -> matching programmes
      [data-nx-tour]  walk through the school: tap a spot in a photo to go to the next room
      [data-nx-flip]  regular school -> Big Picture school, turned over with one handle
+     [data-nx-look]  drag across a picture: a regular classroom gives way to a room at NEXT
      [data-nx-trip]  three panels; the chosen one opens wide
      [data-nx-fee]   tap a grade, see that fee; the numbers are read from the fee table on the same page */
 (function () {
@@ -102,6 +103,23 @@
     }
     addEventListener('scroll', scroll, { passive: true });
     scroll(); now = goal; paint();
+  });
+
+  // ---------------------------------------------------------------- a regular classroom / NEXT, one picture over the other
+  all('[data-nx-look]').forEach(function (box) {
+    var pic = box.querySelector('.nx-look-pic'), inp = pic.querySelector('input'), now = 50, goal = 50, mine = false, raf = 0, last = 0;
+    function paint() { pic.style.setProperty('--v', (now / 100).toFixed(4)); }
+    function step(t) {
+      var dt = Math.min(0.05, (t - last) / 1000); last = t; now += (goal - now) * (1 - Math.exp(-dt * (mine ? 22 : 2.6)));
+      if (Math.abs(goal - now) < 0.03) now = goal; paint(); raf = now === goal ? 0 : requestAnimationFrame(step);
+    }
+    function go(v) { goal = v; inp.setAttribute('aria-valuetext', Math.round(100 - v) + '% NEXT School'); if (!raf && now !== goal) { last = performance.now(); raf = requestAnimationFrame(step); } }
+    inp.hidden = false; inp.step = 1;
+    inp.addEventListener('input', function () { mine = true; go(+inp.value); });
+    inp.addEventListener('pointerdown', function () { mine = true; });
+    // it waits on the regular classroom and opens on to NEXT by itself, once, when it comes into view
+    now = goal = 88; inp.value = 88; paint();
+    var io = new IntersectionObserver(function (es) { if (!es[es.length - 1].isIntersecting) return; io.disconnect(); setTimeout(function () { if (!mine) { inp.value = 38; go(38); } }, 500); }, { threshold: 0.55 }); io.observe(pic);
   });
 
   // ---------------------------------------------------------------- three panels, one open
