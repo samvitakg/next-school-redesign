@@ -1,5 +1,5 @@
-/* NEXT School in 20,000 dots, one for each hour the page talks about.
-   The dots start as a plain block, then drift together into the Mulund building. Drag to turn it; the cursor (or a
+/* NEXT School in dots. They start as a plain block of exactly 20,000, one for each hour the page talks about; more fade in
+   as the building forms, enough to cover every side of it without gaps. The dots drift together into the Mulund building. Drag to turn it; the cursor (or a
    finger) stirs the dots like liquid, and they spring back. No library: one WebGL draw call.
 
    What keeps it calm: every dot is small and sits on one even spacing over the walls; nothing is drawn except dots (the
@@ -13,7 +13,7 @@
 (function () {
   var box = document.querySelector('.nx-dots'); if (!box) return;
   var stage = box.querySelector('.nx-dots-stage'), calm = matchMedia('(prefers-reduced-motion: reduce)');
-  var N = 20000, space = 0.0790;
+  var HOURS = 20000, N = 0, space = stage.clientWidth < 700 ? 0.074 : 0.055;   // small screens need fewer dots
 
   function fallback() { box.classList.add('nx-dots-off'); }
 
@@ -46,7 +46,7 @@
   function soft(x) { var i = Math.floor(x), t = x - i; t = t * t * (3 - 2 * t); function h(n) { n = Math.sin(n * 127.1) * 43758.5; return n - Math.floor(n); } return h(i) + (h(i + 1) - h(i)) * t; }
   function mix3(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
   var LEN = 27, LINES = {};
-  function line(off) { return LINES[off] || (LINES[off] = outline(off, 2700)); }
+  function line(off) { return LINES[off] || (LINES[off] = outline(off, 7200)); }
   function dots(sp) {   // every dot for a given spacing: x y z | nx nz | r g b | size | glow
     var D = [], WHITE = [1, 0.985, 0.955], WARM = [1, 0.74, 0.3], CREAM = [1, 0.9, 0.7], BLUE = [0.36, 0.62, 0.92], f, y, k;
     function row(off, y, step, shift, look) {   // one row round the building; the same share of the way round lines up on every floor
@@ -56,31 +56,34 @@
     // white balcony bands, lit from the front left, and a little less from behind
     for (f = 0; f < 4; f++) for (k = 0; k < 4; k++) row(0.34, FL[f] + 0.01 + k * 0.062, sp, (k % 2) * 0.5, function (u, q) { return [WHITE, 1, 0.5 + 0.5 * Math.max(0, -q[2] * 0.42 + q[3] * 0.9, (q[2] * 0.5 - q[3] * 0.85) * 0.8) - (3 - k) * 0.05]; });
     // windows: panes with a gap at every frame, lit rooms below and evening sky on the top floor, as in the dusk photo
+    var PANES = 48, cols = Math.round(LEN / PANES * 0.86 / sp);
     for (f = 0; f < 4; f++) {
-      var y0 = f ? FL[f - 1] + 0.3 : 0.05, y1 = FL[f] - 0.05, rows = Math.round((y1 - y0) / (sp * 1.2)), off = f ? 0 : -0.3;
-      for (k = 0; k <= rows; k++) { (function (v) { row(off, y0 + (y1 - y0) * v, sp * 1.2, 0, function (u) {
-        var pane = u / 0.56, edge = pane - Math.floor(pane); if (edge < 0.13) return null;
-        var room = soft(Math.floor(pane) * 0.37 + f * 9.7), lit = f === 3 ? 0.42 + 0.42 * v + room * 0.2 : 0.4 + 0.42 * v * v + 0.42 * room;
-        return [f === 3 ? BLUE : mix3(WARM, CREAM, soft(pane * 0.21 + f * 5)), 0.9, lit, f === 3 ? 0.2 : 0.6]; }); })(k / rows); }
+      var y0 = f ? FL[f - 1] + 0.27 : 0.04, y1 = FL[f] - 0.045, rows = Math.round((y1 - y0) / (sp * 1.06)), o = line(f ? 0 : -0.3);
+      for (var w = 0; w < PANES; w++) for (k = 0; k <= rows; k++) for (var m = 0; m < cols; m++) {
+        var v = k / rows, q = o[Math.floor((w + 0.07 + 0.86 * m / (cols - 1)) / PANES * o.length) % o.length], room = soft(w * 0.37 + f * 9.7);
+        var lit = f === 3 ? 0.42 + 0.42 * v + room * 0.2 : 0.4 + 0.42 * v * v + 0.42 * room, hue = f === 3 ? BLUE : mix3(WARM, CREAM, soft((w + m / cols) * 0.21 + f * 5));
+        D.push([q[0], y0 + (y1 - y0) * v, q[1], q[2], q[3], hue[0] * lit, hue[1] * lit, hue[2] * lit, 0.92, f === 3 ? 0.2 : 0.6]);
+      }
     }
     // round white columns under the first floor
-    var col = line(0.12), at = 0; for (var c = 0; c < 15; c++) { var q = col[Math.floor(c / 15 * col.length)]; 
-      for (k = 0; k * sp * 1.25 < 1.17; k++) for (var a = 0; a < 5; a++) { var g = Math.atan2(q[3], q[2]) + (a - 2) * 0.62; D.push([q[0] + Math.cos(g) * 0.12, 0.03 + k * sp * 1.25, q[1] + Math.sin(g) * 0.12, q[2], q[3], 0.8, 0.79, 0.765, 0.9, 0]); } }
+    var col = line(0.12); for (var c = 0; c < 15; c++) { q = col[Math.floor(c / 15 * col.length)]; 
+      for (k = 0; k * sp < 1.17; k++) for (var a = 0; a < 5; a++) { var g = Math.atan2(q[3], q[2]) + (a - 2) * 0.62; D.push([q[0] + Math.cos(g) * 0.12, 0.03 + k * sp, q[1] + Math.sin(g) * 0.12, q[2], q[3], 0.8, 0.79, 0.765, 0.9, 0]); } }
     // the floor of each balcony, seen from above
-    for (f = 0; f < 3; f++) for (k = 0; k < 3; k++) row(0.26 - k * 0.09, FL[f] + 0.215, sp * 1.55, (k % 2) * 0.5, function () { return [[0.86, 0.93, 1], 1.05, 0.5 - k * 0.05]; });
+    for (f = 0; f < 3; f++) for (k = 0; k < 4; k++) row(0.27 - k * 0.07, FL[f] + 0.215, sp * 1.25, (k % 2) * 0.5, function () { return [[0.86, 0.93, 1], 1.05, 0.48 - k * 0.03]; });
     // the roof: three rows that follow the rim, so no gap shows beside it, then even rows inside (no handrails: one row of dots in mid-air reads as a stray line)
-    var step = sp * 1.75, odd = 0, edge2 = outline(0.27 - step * 2.2, 160);
+    var step = sp * 1.4, odd = 0, edge2 = outline(0.27 - step * 2.2, 160);
     for (k = 0; k < 3; k++) row(0.27 - k * step * 0.9, 4.57, step, (k % 2) * 0.5, function () { return [[0.86, 0.93, 1], 1.15, 0.54]; });
     D.forEach(function (q) { if (q[1] === 4.57) q[3] = q[4] = 0; });
-    for (var z = -2.6; z < 3; z += step, odd ^= 1) for (var x = -7 + odd * step / 2; x < 7; x += step) {
-      var inside = false; for (k = 0; k < 160; k++) { var e = edge2[k], h = edge2[(k + 1) % 160]; if ((e[1] > z) !== (h[1] > z) && x < (h[0] - e[0]) * (z - e[1]) / (h[1] - e[1]) + e[0]) inside = !inside; }
-      if (inside) D.push([x, 4.57, z, 0, 0, 0.46, 0.5, 0.54, 1.15, 0]); }
+    for (var z = -2.6; z < 3; z += step, odd ^= 1) {      // where this row crosses the edge, then dots between each pair of crossings
+      var hit = []; for (k = 0; k < 160; k++) { var e = edge2[k], h = edge2[(k + 1) % 160]; if ((e[1] > z) !== (h[1] > z)) hit.push((h[0] - e[0]) * (z - e[1]) / (h[1] - e[1]) + e[0]); }
+      hit.sort(function (a, b) { return a - b; });
+      for (k = 0; k + 1 < hit.length; k += 2) for (var i = Math.ceil((hit[k] + 7) / step - odd / 2); ; i++) { var x = -7 + (i + odd / 2) * step; if (x >= hit[k + 1]) break; D.push([x, 4.57, z, 0, 0, 0.46, 0.5, 0.54, 1.15, 0]); }
+    }
     return D;
   }
-  function build() {    // the number above is the finest even spacing with at least 20,000 dots, worked out once; the search only runs if the shape is changed
-    var sp = space, D = dots(sp); while (D.length < N) D = dots(sp *= 0.995); while (D.length > N * 1.01) D = dots(sp *= 1.002);
-    if (D.length < N) D = dots(sp /= 1.002);
-    var A = new Float32Array(N * 10); for (var i = 0; i < N; i++) A.set(D[Math.floor(i * D.length / N)], i * 10); space = sp; return A;
+  function build() {
+    var D = dots(space); while (D.length < HOURS) D = dots(space *= 0.99);
+    N = D.length; var A = new Float32Array(N * 10); for (var i = 0; i < N; i++) A.set(D[i], i * 10); return A;
   }
   function body() {     // plain dark walls and balcony slabs, never visible: they are drawn into a small hidden picture of distances, and each dot looks itself up in it
     var T = [];
@@ -102,16 +105,16 @@
     + 'uniform float form,time,ss,calm,space;uniform sampler2D hide;uniform vec4 gap;uniform float back;varying vec4 col;varying float glow;'
     + 'float clear(vec2 u,float z){return step(z-.002,dot(texture2D(hide,u).rgb,vec3(1.,1./255.,1./65025.)));}'
     + 'void main(){'
-    + 'float t=clamp(form*1.5-g.z*.5,0.,1.);t=t*t*t*(t*(t*6.-15.)+10.);vec3 q=turn(p);'    // each dot leaves at its own moment
+    + 'float rnd=fract(g.w),extra=step(5.,g.w);float t=clamp(form*1.5-g.z*.5,0.,1.);t=t*t*t*(t*(t*6.-15.)+10.);vec3 q=turn(p);'    // each dot leaves at its own moment
     + 'float d=C/(C-q.z);vec2 m=q.xy*d*scale+shift;'
     + 'vec3 w3=vec3(n.x*cos(yaw)+n.y*sin(yaw),0.,-n.x*sin(yaw)+n.y*cos(yaw));w3=vec3(w3.x,-w3.z*sin(tilt),w3.z*cos(tilt));'
     + 'float turned=dot(w3,normalize(vec3(-q.xy,C-q.z))),face=mix(1.,smoothstep(-.04,.2,turned),step(.01,dot(n,n)));'   // 1 facing us, 0 facing away
     + 'vec2 mv=mix(g.xy,m,calm>.5?step(.5,t):t);'
-    + 'float w=g.w*6.283;mv+=sin(t*3.14159)*(1.-calm)*vec2(cos(w),sin(w))*(4.+g.w*16.)*ss;'   // a slight drift on the way, never a burst
+    + 'float w=rnd*6.283;mv+=sin(t*3.14159)*(1.-calm)*vec2(cos(w),sin(w))*(4.+rnd*16.)*ss;'   // a slight drift on the way, never a burst
     + 'vec2 u=m/res+.5,e=vec2(1.2*ss)/res;float z=far(q.z),see=(clear(u,z)*2.+clear(u+vec2(e.x,0.),z)+clear(u-vec2(e.x,0.),z)+clear(u+vec2(0.,e.y),z)+clear(u-vec2(0.,e.y),z))/6.;'
     + 'mv+=o;float hot=min(1.,length(o)/(14.*ss));'
-    + 'vec3 lit=c*mix(1.,.93+.07*sin(time*.9+g.w*40.),step(.2,s.y)*(1.-calm));'
-    + 'col=vec4(mix(vec3(.55,.61,.68),lit*(1.+hot*.25),t),mix(.8,face,t)*(calm>.5?abs(t*2.-1.):1.)*mix(1.,see,smoothstep(.9,1.,t)));glow=s.y*t*.5;'
+    + 'vec3 lit=c*mix(1.,.93+.07*sin(time*.9+rnd*40.),step(.2,s.y)*(1.-calm));'
+    + 'col=vec4(mix(vec3(.55,.61,.68),lit*(1.+hot*.25),t),mix(.8*(1.-extra),face,t)*(calm>.5?abs(t*2.-1.):1.)*mix(1.,see,smoothstep(.9,1.,t)));glow=s.y*t*.5;'
     + 'if(back>.5){float far2=1.-smoothstep(gap.z*.4,gap.z*.85,distance(m,gap.xy));col=vec4(c*vec3(.62,.72,.9),step(turned,0.)*step(.01,dot(n,n))*smoothstep(.9,1.,t)*far2*gap.w*FARSIDE);glow=0.;mv=m;}'   // the far side, seen through the gap
     + 'gl_PointSize=max(1.5,mix(1.7*ss,s.x*space*scale*d*.8,t))*1.25;'
     + 'gl_Position=vec4(mv/(res*.5),0.,1.);}';
@@ -139,10 +142,10 @@
       sets.forEach(function (q) { gl.bindBuffer(gl.ARRAY_BUFFER, q[0]); q[2].forEach(function (a) { var l = gl.getAttribLocation(p, a[0]); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, a[1], gl.FLOAT, false, q[1] * 4, a[2] * 4); }); });
     }
     var gridBuf = gl.createBuffer(), gridKey = '', order = []; (function () { for (var i = 0; i < N; i++) order.push(i); for (var j = N - 1; j > 0; j--) { var r = Math.floor(rnd() * (j + 1)), t = order[j]; order[j] = order[r]; order[r] = t; } })();
-    function grid(cx, cy, w, h) {   // 20,000 dots in straight rows on whole pixels, so the rows never blur into lines
-      var pitch = Math.max(3, Math.floor(Math.sqrt(w * h / N))), cols = Math.floor(w / pitch), rows = Math.ceil(N / cols), key = [cx, cy, w, h].join(); if (key === gridKey) return; gridKey = key;
+    function grid(cx, cy, w, h) {   // exactly 20,000 dots in straight rows on whole pixels, so the rows never blur into lines; the others wait unseen among them
+      var pitch = Math.max(3, Math.floor(Math.sqrt(w * h / HOURS))), cols = Math.floor(w / pitch), rows = Math.ceil(HOURS / cols), key = [cx, cy, w, h].join(); if (key === gridKey) return; gridKey = key;
       var x0 = Math.round(cx - cols * pitch / 2) + 0.5, y0 = Math.round(cy + rows * pitch / 2) + 0.5;
-      for (var i = 0; i < N; i++) { var k = order[i], x = k % cols, r = (k * 0.61803) % 1; G[i * 4] = x0 + x * pitch; G[i * 4 + 1] = y0 - Math.floor(k / cols) * pitch; G[i * 4 + 2] = x / cols * 0.8 + r * 0.2; G[i * 4 + 3] = r; }
+      for (var i = 0; i < N; i++) { var n = order[i], k = n % HOURS, x = k % cols, r = (n * 0.61803) % 1; G[i * 4] = x0 + x * pitch; G[i * 4 + 1] = y0 - Math.floor(k / cols) * pitch; G[i * 4 + 2] = x / cols * 0.8 + r * 0.2; G[i * 4 + 3] = n < HOURS ? r : r + 10; }
       gl.bindBuffer(gl.ARRAY_BUFFER, gridBuf); gl.bufferData(gl.ARRAY_BUFFER, G, gl.STATIC_DRAW);
     }
     var far = { tex: gl.createTexture(), depth: gl.createRenderbuffer(), fb: gl.createFramebuffer(), w: 0, h: 0 };
@@ -201,7 +204,7 @@
         var t = form * 1.5 - G[g + 2] * 0.5; t = t < 0 ? 0 : t > 1 ? 1 : t; t = t * t * t * (t * (t * 6 - 15) + 10);
         var px = P[a] + 0.6, py = P[a + 1] - 1.75, pz = P[a + 2], qx = px * cy + pz * sy, qz = pz * cy - px * sy, z = py * st + qz * ct, d = 15 / (15 - z) * scale;
         var hx = G[g] + (qx * d + shift[0] - G[g]) * t, hy = G[g + 1] + ((py * ct - qz * st) * d + shift[1] - G[g + 1]) * t, dx = hx - x, dy = hy - y, l = dx * dx + dy * dy, tx = 0, ty = 0, ux, uy, ox = O[b], oy = O[b + 1];
-        var r = G[g + 3], r2 = r * 7.13 % 1, h = Math.min(1, (ox * ox + oy * oy) / NEAR), K = 110 + (45 + 135 * r2 * r2 - 110) * h, F = 2 * Math.sqrt(K), c = l / (WIDE * 2.6);   // K: how quickly this dot answers; dots that have barely moved all answer alike, so the rest of the school stays neat
+        var r = G[g + 3] % 1, r2 = r * 7.13 % 1, h = Math.min(1, (ox * ox + oy * oy) / NEAR), K = 110 + (45 + 135 * r2 * r2 - 110) * h, F = 2 * Math.sqrt(K), c = l / (WIDE * 2.6);   // K: how quickly this dot answers; dots that have barely moved all answer alike, so the rest of the school stays neat
         var away = t > 0.95 && P[a + 3] * P[a + 3] + P[a + 4] * P[a + 4] > 0.01 && -qx * (P[a + 3] * cy + P[a + 4] * sy) + (P[a + 4] * cy - P[a + 3] * sy) * (15 * ct - qz) < 0;   // on the far side: stays put, so it can be seen through the gap
         if (!away && l < WIDE && PART > 0.01) {
           var n1 = Math.sin(hx * U1 + hy * U2) * 0.6 + Math.sin(hy * U1 * 1.7 - hx * U2 * 0.8) * 0.4;   // smooth unevenness that belongs to the place, so a resting cursor stays still
