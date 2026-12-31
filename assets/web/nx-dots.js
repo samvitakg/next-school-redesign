@@ -13,7 +13,7 @@
 (function () {
   var box = document.querySelector('.nx-dots'); if (!box) return;
   var stage = box.querySelector('.nx-dots-stage'), calm = matchMedia('(prefers-reduced-motion: reduce)');
-  var N = 20000, space = 0.0746;
+  var N = 20000, space = 0.0790;
 
   function fallback() { box.classList.add('nx-dots-off'); }
 
@@ -65,20 +65,22 @@
     }
     // round white columns under the first floor
     var col = line(0.12), at = 0; for (var c = 0; c < 15; c++) { var q = col[Math.floor(c / 15 * col.length)]; 
-      for (k = 0; k * sp < 1.17; k++) for (var a = 0; a < 5; a++) { var g = Math.atan2(q[3], q[2]) + (a - 2) * 0.62; D.push([q[0] + Math.cos(g) * 0.12, 0.03 + k * sp, q[1] + Math.sin(g) * 0.12, q[2], q[3], 0.8, 0.79, 0.765, 0.9, 0]); } }
+      for (k = 0; k * sp * 1.25 < 1.17; k++) for (var a = 0; a < 5; a++) { var g = Math.atan2(q[3], q[2]) + (a - 2) * 0.62; D.push([q[0] + Math.cos(g) * 0.12, 0.03 + k * sp * 1.25, q[1] + Math.sin(g) * 0.12, q[2], q[3], 0.8, 0.79, 0.765, 0.9, 0]); } }
     // the floor of each balcony, seen from above
-    for (f = 0; f < 3; f++) row(0.17, FL[f] + 0.215, sp * 1.5, 0.25, function () { return [WHITE, 0.8, 0.42]; });
-    // the roof: even rows inside the outline (no handrails: one row of dots in mid-air reads as a stray line)
-    var edge2 = outline(0.22, 160), step = sp * 2.1, odd = 0;
+    for (f = 0; f < 3; f++) for (k = 0; k < 3; k++) row(0.26 - k * 0.09, FL[f] + 0.215, sp * 1.55, (k % 2) * 0.5, function () { return [[0.86, 0.93, 1], 1.05, 0.5 - k * 0.05]; });
+    // the roof: three rows that follow the rim, so no gap shows beside it, then even rows inside (no handrails: one row of dots in mid-air reads as a stray line)
+    var step = sp * 1.75, odd = 0, edge2 = outline(0.27 - step * 2.2, 160);
+    for (k = 0; k < 3; k++) row(0.27 - k * step * 0.9, 4.57, step, (k % 2) * 0.5, function () { return [[0.86, 0.93, 1], 1.15, 0.54]; });
+    D.forEach(function (q) { if (q[1] === 4.57) q[3] = q[4] = 0; });
     for (var z = -2.6; z < 3; z += step, odd ^= 1) for (var x = -7 + odd * step / 2; x < 7; x += step) {
       var inside = false; for (k = 0; k < 160; k++) { var e = edge2[k], h = edge2[(k + 1) % 160]; if ((e[1] > z) !== (h[1] > z) && x < (h[0] - e[0]) * (z - e[1]) / (h[1] - e[1]) + e[0]) inside = !inside; }
-      if (inside) D.push([x, 4.57, z, 0, 0, 0.46, 0.5, 0.56, 0.85, 0]); }
+      if (inside) D.push([x, 4.57, z, 0, 0, 0.46, 0.5, 0.54, 1.15, 0]); }
     return D;
   }
   function build() {    // the number above is the finest even spacing with at least 20,000 dots, worked out once; the search only runs if the shape is changed
     var sp = space, D = dots(sp); while (D.length < N) D = dots(sp *= 0.995); while (D.length > N * 1.01) D = dots(sp *= 1.002);
     if (D.length < N) D = dots(sp /= 1.002);
-    var A = new Float32Array(N * 10); for (var i = 0; i < N; i++) A.set(D[i], i * 10); space = sp; return A;
+    var A = new Float32Array(N * 10); for (var i = 0; i < N; i++) A.set(D[Math.floor(i * D.length / N)], i * 10); space = sp; return A;
   }
   function body() {     // plain dark walls and balcony slabs, never visible: they are drawn into a small hidden picture of distances, and each dot looks itself up in it
     var T = [];
